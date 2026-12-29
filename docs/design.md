@@ -6,7 +6,7 @@ Status: 2026-12-29, board revision A. **Nothing has been built.**
 |---|---|
 | Schematic and board | pass KiCad's checks (0 errors, 0 unconnected) |
 | ESP32 program (Toit) | compiles; tests pass on a computer |
-| Mapper logic for the CPLD (Verilog) | passes its test bench; **not yet fitted** to the chip |
+| Mapper logic for the CPLD (Verilog) | fits the chip with the board's pins; source and fitted model pass the test bench; **no chip programmed** |
 | Loader for the NES (6502) | runs in a model of console and cartridge; **not yet on a real or emulated NES** |
 
 This document replaces section 4 of [plan.md](plan.md): the plan had bus switches and an ESP32 that
@@ -87,8 +87,8 @@ Added for the cartridge:
 
 Outside loader mode none of the additions exist: a game cannot change the slot or write the flash.
 
-It uses 26 flip-flops and by my count about 35 of the 64 macrocells. Whether the fitter agrees, and
-whether it accepts the pins the board gives it, is open.
+Atmel's fitter places it with every signal on the pin the board gives it: 36 of the 64 macrocells,
+26 flip-flops. See [hardware/cpld/](../hardware/cpld).
 
 ## The loader
 
@@ -183,7 +183,7 @@ An independent chip that hashes what was written would connect to the same bus.
 
 | What | Why it matters |
 |---|---|
-| Fit `mapper.v` to the ATF1504AS | The pin assignment on the board is unverified until the fitter accepts it. **Do this before ordering boards.** |
+| Turn `mapper.jed` into a file a JTAG adapter can play, and program a chip | The fitting is done; the last step to the chip is not. |
 | Run the loader in an NES emulator, with the mapper added to it, and the real ROMs | The model in `loader/sim` is mine; an emulator has the real PPU and CPU timing. |
 | Does a real PPU write the CHR flash through `$2007`? | CHR RAM cartridges are written this way, so the write pulse exists; with flash I have not seen it proven. If not, the board needs a second way to the CHR flash. |
 | Timing of /ROMSEL against M2 | The mapper relies on /ROMSEL still showing the address when M2 falls, as MMC1 replacements do. |

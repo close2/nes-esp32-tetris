@@ -7,9 +7,12 @@
 //      outputs to the flash chips and the PPU side, two writes in
 //      consecutive cycles, and the cycles of the bench writer
 //      (firmware/src/bench.toit).
-//   2. If +trace=FILE is given: replays the CPU cycles that the Python model
+//   2. With +trace=FILE instead: replays the CPU cycles that the Python model
 //      (loader/sim/nes.py) recorded while the real loader ran, and compares
-//      every register after every cycle.
+//      every register after every cycle, as far as the pins show it.
+//
+// With -DGATE the test bench takes the fitter's model of the programmed chip
+// (mapper.vo, with its delays) in place of mapper.v.
 
 `timescale 1ns/1ps
 
@@ -23,7 +26,19 @@ module mapper_tb;
     wire slot0, slot1, slot2, slot3, prg_oe_n, prg_we_n;
     wire link_sck5, link_mosi5, link_cs5, cpld_aux5;
 
+`ifdef GATE
+    // The fitter's model of the programmed chip.  It names the clock pin in capitals.
+    mapper dut (.M2(m2), .romsel_n(romsel_n), .cpu_rw(cpu_rw), .cpu_a13(cpu_a13),
+        .cpu_a14(cpu_a14), .cpu_d0(cpu_d0), .cpu_d1(cpu_d1), .cpu_d2(cpu_d2), .cpu_d7(cpu_d7),
+        .ppu_wr_n(ppu_wr_n), .ppu_a10(ppu_a10), .ppu_a11(ppu_a11), .ppu_a12(ppu_a12),
+        .chr_a12(chr_a12), .chr_a13(chr_a13), .chr_a14(chr_a14), .chr_we_n(chr_we_n),
+        .ciram_a10(ciram_a10), .slot0(slot0), .slot1(slot1), .slot2(slot2), .slot3(slot3),
+        .prg_oe_n(prg_oe_n), .prg_we_n(prg_we_n), .link_sck5(link_sck5),
+        .link_mosi5(link_mosi5), .link_cs5(link_cs5), .link_miso(link_miso),
+        .link_ready(link_ready), .link_attn(link_attn), .cpld_aux5(cpld_aux5));
+`else
     mapper dut (.*);
+`endif
 
     wire [3:0] slot = {slot3, slot2, slot1, slot0};
     wire [2:0] chr_high = {chr_a14, chr_a13, chr_a12};
@@ -62,6 +77,7 @@ module mapper_tb;
             prg_oe_seen = prg_oe_n;
             #40 m2 = 0;
             #20 romsel_n = 1;
+            #20;                        // the chip's outputs follow within 10 ns
         end
     endtask
 
@@ -110,7 +126,8 @@ module mapper_tb;
     integer t_slot, t_we, t_run, t_sck, t_mosi, t_sel, t_ctl, t_chr0, t_chr1;
     reg [7:0] t_d7;
 
-    initial begin
+    task directed;
+    begin
         // --- power-on state ------------------------------------------------
         #100;
         expect1("slot at power-on", slot, 0);
@@ -145,18 +162,18 @@ module mapper_tb;
         serial(16'hA000, 5'h05);
         serial(16'hC000, 5'h02);
         serial(16'h8000, 5'h10);                // 4 KB banks, one screen lower
-        ppu_a12 = 0; #20; expect1("4K bank 0", chr_high, 5);
-        ppu_a12 = 1; #20; expect1("4K bank 1", chr_high, 2);
+        ppu_a12 = 0; #30; expect1("4K bank 0", chr_high, 5);
+        ppu_a12 = 1; #30; expect1("4K bank 1", chr_high, 2);
         expect1("one screen, lower", ciram_a10, 0);
         serial(16'h8000, 5'h01);                // 8 KB banks, one screen upper
-        ppu_a12 = 0; #20; expect1("8K bank, low half", chr_high, 4);
-        ppu_a12 = 1; #20; expect1("8K bank, high half", chr_high, 5);
+        ppu_a12 = 0; #30; expect1("8K bank, low half", chr_high, 4);
+        ppu_a12 = 1; #30; expect1("8K bank, high half", chr_high, 5);
         expect1("one screen, upper", ciram_a10, 1);
         serial(16'h8000, 5'h02);
-        ppu_a10 = 1; ppu_a11 = 0; #20; expect1("vertical", ciram_a10, 1);
+        ppu_a10 = 1; ppu_a11 = 0; #30; expect1("vertical", ciram_a10, 1);
         serial(16'h8000, 5'h03);
-        #20; expect1("horizontal", ciram_a10, 0);
-        ppu_a11 = 1; #20; expect1("horizontal", ciram_a10, 1);
+        #30; expect1("horizontal", ciram_a10, 0);
+        ppu_a11 = 1; #30; expect1("horizontal", ciram_a10, 1);
 
         // --- two writes in consecutive cycles: "inc $FFFF" ----------------------
         serial(16'h8000, 5'h10);
@@ -169,9 +186,9 @@ module mapper_tb;
         write(16'hA000, 8'h00); write(16'hA000, 8'h01); write(16'hA000, 8'h01);
         write(16'hA000, 8'h00);
         ppu_a12 = 0;
-        #20; expect1("bank unchanged after 4 bits", chr_high, 3);
+        #30; expect1("bank unchanged after 4 bits", chr_high, 3);
         write(16'hA000, 8'h00);
-        #20; expect1("bank after the fifth bit", chr_high, 6);
+        #30; expect1("bank after the fifth bit", chr_high, 6);
 
         // --- link register ----------------------------------------------------
         link_ready = 1; link_miso = 0;
@@ -233,53 +250,63 @@ module mapper_tb;
         bench_serial(5'h00);
         expect1("bench: closed again", slot, 0);
 
-        $display("directed: %0d checks, %0d errors", checks, errors);
+    end
+    endtask
 
-        // --- the trace of the Python model ---------------------------------------
-        if ($value$plusargs("trace=%s", trace_name)) begin
-            // The trace starts at power-on: back to that state.
-            force dut.shift_x = 0; force dut.chr_4k = 0; force dut.mirror = 0;
-            force dut.chr0 = 0; force dut.chr1 = 0; force dut.slot = 0; force dut.we = 0;
-            force dut.run = 0; force dut.sck = 0; force dut.mosi = 0; force dut.sel = 0;
-            force dut.attn_s = 0; force dut.attn_d = 0; force dut.prev_write = 0;
-            link_attn = 0; #10;
-            release dut.shift_x; release dut.chr_4k; release dut.mirror;
-            release dut.chr0; release dut.chr1; release dut.slot; release dut.we;
-            release dut.run; release dut.sck; release dut.mosi; release dut.sel;
-            release dut.attn_s; release dut.attn_d; release dut.prev_write;
-            checks = 0;
-            line = 0;
-            file = $fopen(trace_name, "r");
-            if (file == 0) begin
-                $display("cannot open the trace");
-                $finish;
-            end
-            while (!$feof(file)) begin
-                n = $fscanf(file, "%d %h %h %d %d %d %c %h %d %d %d %d %d %h %d %d\n",
-                            t_rw, t_addr, t_data, t_attn, t_ready, t_miso, t_d7,
-                            t_slot, t_we, t_run, t_sck, t_mosi, t_sel, t_ctl, t_chr0, t_chr1);
-                if (n == 16) begin
-                    line = line + 1;
-                    link_attn = t_attn; link_ready = t_ready; link_miso = t_miso;
-                    cycle(t_rw, t_addr, t_data);
-                    if (t_d7 != "x") expect1("trace: link read", d7_seen, t_d7 == "1");
-                    #5;
-                    expect1("trace: slot", slot, t_slot);
-                    expect1("trace: write enable", dut.we, t_we);
-                    expect1("trace: run", cpld_aux5, t_run);
-                    expect1("trace: SCK", link_sck5, t_sck);
-                    expect1("trace: MOSI", link_mosi5, t_mosi);
-                    expect1("trace: /CS", link_cs5, !t_sel);
-                    expect1("trace: control", {dut.chr_4k, 2'b0, dut.mirror}, t_ctl[4:0]);
-                    expect1("trace: CHR0", dut.chr0, t_chr0);
-                    expect1("trace: CHR1", dut.chr1, t_chr1);
-                    if (errors >= 20) begin
-                        $display("stopped at trace line %0d", line);
-                        $finish;
-                    end
+    // Replays the cycles of the Python model, from power-on.  Everything is
+    // checked at the pins, so that the fitter's model of the chip can be
+    // tested in the same way as mapper.v.
+    reg [2:0] want_low, want_high;
+    task replay;
+    begin
+        file = $fopen(trace_name, "r");
+        if (file == 0) begin
+            $display("cannot open the trace");
+            $finish;
+        end
+        line = 0;
+        #100;
+        while (!$feof(file)) begin
+            n = $fscanf(file, "%d %h %h %d %d %d %c %h %d %d %d %d %d %h %d %d\n",
+                        t_rw, t_addr, t_data, t_attn, t_ready, t_miso, t_d7,
+                        t_slot, t_we, t_run, t_sck, t_mosi, t_sel, t_ctl, t_chr0, t_chr1);
+            if (n == 16) begin
+                line = line + 1;
+                link_attn = t_attn; link_ready = t_ready; link_miso = t_miso;
+                cycle(t_rw, t_addr, t_data);
+                if (t_d7 != "x") expect1("trace: link read", d7_seen, t_d7 == "1");
+                expect1("trace: slot", slot, t_slot);
+                expect1("trace: run", cpld_aux5, t_run);
+                expect1("trace: SCK", link_sck5, t_sck);
+                expect1("trace: MOSI", link_mosi5, t_mosi);
+                expect1("trace: /CS", link_cs5, !t_sel);
+                // The registers behind the PPU side, seen through the outputs.
+                want_low  = t_ctl[4] ? t_chr0[2:0] : {t_chr0[2:1], 1'b0};
+                want_high = t_ctl[4] ? t_chr1[2:0] : {t_chr0[2:1], 1'b1};
+                ppu_a12 = 0; ppu_a10 = 1; ppu_a11 = 0; ppu_wr_n = 0; #30;
+                expect1("trace: bank at $0000", chr_high, want_low);
+                expect1("trace: mirroring, A10", ciram_a10, t_ctl[1] ? ~t_ctl[0] : t_ctl[0]);
+                expect1("trace: CHR /WE", chr_we_n, !t_we);
+                ppu_a12 = 1; ppu_a10 = 0; ppu_a11 = 1; ppu_wr_n = 1; #30;
+                expect1("trace: bank at $1000", chr_high, want_high);
+                expect1("trace: mirroring, A11", ciram_a10, t_ctl[1] ? t_ctl[0] : t_ctl[0]);
+                expect1("trace: CHR /WE off", chr_we_n, 1);
+                if (errors >= 20) begin
+                    $display("stopped at trace line %0d", line);
+                    $finish;
                 end
             end
-            $display("trace: %0d cycles, %0d checks, %0d errors", line, checks, errors);
+        end
+        $display("trace: %0d cycles, %0d checks, %0d errors", line, checks, errors);
+    end
+    endtask
+
+    initial begin
+        if ($value$plusargs("trace=%s", trace_name))
+            replay;
+        else begin
+            directed;
+            $display("directed: %0d checks, %0d errors", checks, errors);
         end
         if (errors == 0) $display("ok");
         $finish;

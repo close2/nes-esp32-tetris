@@ -3,31 +3,43 @@
 | File | What |
 |---|---|
 | `mapper.v` | the logic, with the pin assignment at its end |
+| `mapper.jed` | the programming file made from it |
+| `mapper.fit` | the fitter's report: pins, macrocells, equations |
 | `mapper_tb.v` | test bench |
 | `check_pins.py` | compares ports and pins with the board (`../gen/design.py`) |
-| `test.sh` | runs both; needs iverilog |
-| `fit.sh` | makes the programming file; **not run yet** |
+| `test.sh` | runs the tests; needs iverilog |
+| `fit.sh` | makes `mapper.jed` and `mapper.fit` |
+| `gate_prims.v`, `gate_fix.sed` | what a simulator needs to run the fitter's model of the chip |
+
+## State (2026-12-29)
+
+- The logic fits the chip with every signal on the pin the board gives it: 36 of 64 macrocells,
+  26 flip-flops, 31 of 32 I/O pins.
+- `mapper.v` and the fitter's model of the programmed chip both pass the directed tests and the replay.
+- No chip has been programmed.
 
 ## Tests
 
 ```
-./test.sh                                  # directed tests
-./test.sh ../../loader/build/mapper.trace  # and a replay, after ../../loader/test.sh --trace
+./test.sh                                          # directed tests of mapper.v
+./test.sh ../../loader/build/mapper.trace          # replay, after ../../loader/test.sh --trace
+./test.sh --gate                                   # the same two for the fitted chip,
+./test.sh --gate ../../loader/build/mapper.trace   # after ./fit.sh
 ```
 
-The replay takes about a million CPU cycles that the real loader made in its simulation, and compares
-every register of `mapper.v` with the Python model after each one. State on 2026-12-29: 0 differences.
+The replay takes the CPU cycles (about 850 000) that the real loader made in its simulation, and
+compares the pins after each one with what the Python model of the mapper says.
+
+The fitter's model has the chip's output delays, but the test bench is not a timing analysis: it uses
+one set of bus timings that I chose (see `cycle` in `mapper_tb.v`).
 
 ## From Verilog to the chip
 
-Not done yet. The route I know of:
-
-1. Synthesis with yosys and fitting with Atmel's `fit1504.exe` under wine, using the scripts of
-   [hoglet67/atf15xx_yosys](https://github.com/hoglet67/atf15xx_yosys). Its README says how to get the
-   fitter out of Microchip's ProChip Designer download. `fit.sh` calls those scripts.
-2. Read `build/mapper.fit`. It must place every signal on the pin that `mapper.v` asks for. If it
-   cannot, the board has to change, so do this before ordering boards.
-3. The result is `mapper.jed`. Turning it into something a JTAG adapter can play (SVF) is possible with
-   Microchip's ATMISP or with the tools of
-   [whitequark/prjbureau](https://github.com/whitequark/prjbureau). I have used neither.
-4. Program through J3 (5 V JTAG).
+1. `./fit.sh`: synthesis with yosys, fitting with Atmel's `fit1504.exe` under wine, both through the
+   scripts of [hoglet67/atf15xx_yosys](https://github.com/hoglet67/atf15xx_yosys). Its README says
+   how to get the fitter out of Microchip's ProChip Designer download. (`innoextract` unpacks that
+   installer without running it; the fitter is in `app/Prochip/pldfit`.)
+2. `mapper.jed` has to become something a JTAG adapter can play (SVF). That is possible with
+   Microchip's ATMISP or with the tools of [whitequark/prjbureau](https://github.com/whitequark/prjbureau).
+   **Not done; I have used neither.**
+3. Program through J3 (5 V JTAG).

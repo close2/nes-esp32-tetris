@@ -10,8 +10,9 @@
   Esp      the ESP32 as SPI target, with the READY line
   Console  CPU (py65), memory map, power, NMI
 
-py65 runs whole instructions and does not make the CPU's dummy cycles, so one
-memory access counts as one cycle for the mapper.
+py65 runs whole instructions and does not make the CPU's dummy cycles.  The
+mapper is clocked once per memory access; time (flash busy times, pictures,
+timeouts) follows the real cycle count of each instruction.
 """
 
 from py65.devices.mpu6502 import MPU
@@ -259,6 +260,7 @@ class Ppu:
 class Console:
     def __init__(self):
         self.cycles = 0
+        self.offset = 0
         self.mapper = Mapper()
         self.prg = Flash(self.cycle)
         self.chr = Flash(self.cycle)
@@ -358,6 +360,13 @@ class Console:
             if mpu.disassemble[opcode][0] == "???":
                 self.undocumented += 1
             mpu.step()
+            # Time is the CPU's real cycle count.  Inside an instruction it
+            # advances with every bus access, which is never more.
+            real = mpu.processorCycles + self.offset
+            if real > self.cycles:
+                self.cycles = real
+            else:
+                self.offset += self.cycles - real
         if self.cycles >= self.ppu.next_vblank:
             self.ppu.next_vblank += FRAME
             self.ppu.vblank = 1

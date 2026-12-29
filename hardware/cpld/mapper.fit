@@ -1,0 +1,698 @@
+Atmel ATF1504 Fitter Version 1918 ,running Tue Dec 29 15:52:49 2026
+
+
+
+
+fit1504
+-i mapper.edif
+-ifmt edif
+-o mapper.jed
+-tech ATF1504AS
+-device TQFP44
+-tpd 10
+-preassign keep
+-Verilog_sim Verilog
+
+****** Initial fitting strategy and property ******
+ Netlist_in_file = mapper.edif
+ Netlist_out_file = mapper.tt3
+ Jedec_file = mapper.jed
+ Time_file = mapper.VO
+ Time_file = mapper.SDO
+ Log_file = mapper.fit
+ Device_name = TQFP44
+ Tech_name = ATF1504AS 
+ Package_type = TQFP
+ Preassignment = keep 
+ Security_mode = OFF
+ Pin-Keeper = OFF
+ supporter = ABEL
+ optimize = ON
+ Xor_synthesis = OFF
+ Foldback_logic = OFF
+ Cascade_logic = OFF
+ Output_fast = ON
+ SSTL_input = off
+ *******************************
+ Power down pin 1 = OFF
+ Power down pin 2 = OFF
+ power_reset = OFF
+ JTAG = ON
+ TDI pullup = OFF
+ TMS pullup = OFF
+ MC_power = OFF
+ Open_collector = OFF
+ ITD0 = ON
+ ITD1 = ON
+ ITD2 = ON
+ Fast_inlatch = off
+ TPD = 10
+ Latch_synthesis = off 
+ Push_gate = on 
+ Verilog_sim = on 
+ VHDL_sim = off 
+ Out_Edif = off 
+ Logic Doubling = off 
+ ****** End of fitting strategy and property ******
+Info: mapper uses 95% of the pins available in device TQFP44
+  If you wish to have more pins available for future logic changes
+  Atmel  recommends using a larger device
+---------------------------------------------------------
+ Fitter_Pass 1, Preassign = KEEP, LOGIC_DOUBLING : OFF 
+ ... 
+
+Performing global Output Enable pin assignments ...
+
+Performing global pin assignments ...
+--------------------------------------
+
+
+
+Final global control pins assignment (if applicable)...
+-------------------------------------------------------
+M2 assigned to pin  37
+
+
+
+Performing input pin pre-assignments ...
+------------------------------------
+ppu_wr_n assigned to pin  40
+M2 assigned to pin  37
+cpu_rw assigned to pin  39
+romsel_n assigned to pin  38
+
+Attempt to place floating signals ...
+------------------------------------
+chr_a12 is placed at pin 6 (MC 1)
+id00150 is placed at feedback node 602 (MC 2)
+ppu_a12 is placed at pin 5 (MC 3)
+id00138 is placed at feedback node 603 (MC 3)
+ppu_a11 is placed at pin 3 (MC 4)
+id00139 is placed at feedback node 604 (MC 4)
+ppu_a10 is placed at pin 2 (MC 5)
+id00134 is placed at feedback node 605 (MC 5)
+id00135 is placed at feedback node 606 (MC 6)
+id00136 is placed at feedback node 607 (MC 7)
+TDI is placed at pin 1 (MC 8)
+id00157 is placed at feedback node 608 (MC 8)
+id00141 is placed at feedback node 609 (MC 9)
+id00153 is placed at feedback node 610 (MC 10)
+id00051Q is placed at foldback expander node 311 (MC 11)
+id00137 is placed at feedback node 612 (MC 12)
+id00055Q is placed at foldback expander node 312 (MC 12)
+id00143 is placed at feedback node 613 (MC 13)
+id00026Q is placed at foldback expander node 313 (MC 13)
+cpu_d2 is placed at pin 43 (MC 14)
+id00140 is placed at feedback node 614 (MC 14)
+id00025Q is placed at foldback expander node 314 (MC 14)
+id00152 is placed at feedback node 615 (MC 15)
+id00040Q is placed at foldback expander node 315 (MC 15)
+cpld_aux5 is placed at pin 42 (MC 16)
+id00021Q is placed at foldback expander node 316 (MC 16)
+slot2 is placed at pin 15 (MC 17)
+slot1 is placed at pin 14 (MC 19)
+slot0 is placed at pin 13 (MC 20)
+ciram_a10 is placed at pin 12 (MC 21)
+chr_we_n is placed at pin 11 (MC 24)
+chr_a14 is placed at pin 10 (MC 25)
+chr_a13 is placed at pin 8 (MC 30)
+TMS is placed at pin 7 (MC 32)
+id00047Q is placed at foldback expander node 332 (MC 32)
+slot3 is placed at pin 18 (MC 33)
+cpu_d0 is placed at pin 19 (MC 35)
+cpu_d1 is placed at pin 20 (MC 36)
+cpu_d7 is placed at pin 21 (MC 37)
+cpu_a13 is placed at pin 22 (MC 40)
+cpu_a14 is placed at pin 23 (MC 41)
+id00154 is placed at feedback node 641 (MC 41)
+id00149 is placed at feedback node 642 (MC 42)
+id00159 is placed at feedback node 643 (MC 43)
+id00155 is placed at feedback node 645 (MC 45)
+FB_3_id00047Q is placed at foldback expander node 345 (MC 45)
+prg_oe_n is placed at pin 25 (MC 46)
+FB_3_id00051Q is placed at foldback expander node 346 (MC 46)
+id00142 is placed at feedback node 647 (MC 47)
+FB_3_id00055Q is placed at foldback expander node 347 (MC 47)
+TCK is placed at pin 26 (MC 48)
+id00146 is placed at feedback node 648 (MC 48)
+FB_3_id00040Q is placed at foldback expander node 348 (MC 48)
+prg_we_n is placed at pin 27 (MC 49)
+link_sck5 is placed at pin 28 (MC 51)
+link_mosi5 is placed at pin 30 (MC 52)
+link_cs5 is placed at pin 31 (MC 53)
+TDO is placed at pin 32 (MC 56)
+link_miso is placed at pin 33 (MC 57)
+link_ready is placed at pin 34 (MC 62)
+link_attn is placed at pin 35 (MC 64)
+FB_4_id00025Q is placed at foldback expander node 364 (MC 64)
+
+                                                   l  
+                           c                    l  i  
+                           p     p     r        i  n  
+                           l     p     o        n  k  
+                        c  d     u  c  m        k  _  
+                        p  _     _  p  s        _  r  
+                        u  a     w  u  e        a  e  
+                        _  u  V  r  _  l     G  t  a  
+                     N  d  x  C  _  r  _  M  N  t  d  
+                     C  2  5  C  n  w  n  2  D  n  y  
+                 +------------------------------------+
+                 |  44 43 42 41 40 39 38 37 36 35 34  |
+              TDI|  1                              33 |link_miso
+          ppu_a10|  2                              32 |TDO
+          ppu_a11|  3                              31 |link_cs5
+              GND|  4                              30 |link_mosi5
+          ppu_a12|  5            ATF1504           29 |VCC
+          chr_a12|  6          44-Lead TQFP        28 |link_sck5
+              TMS|  7                              27 |prg_we_n
+          chr_a13|  8                              26 |TCK
+              VCC|  9                              25 |prg_oe_n
+          chr_a14| 10                              24 |GND
+         chr_we_n| 11                              23 |cpu_a14
+                 |  12 13 14 15 16 17 18 19 20 21 22  |
+                 +------------------------------------+
+                     c  s  s  s  G  V  s  c  c  c  c  
+                     i  l  l  l  N  C  l  p  p  p  p  
+                     r  o  o  o  D  C  o  u  u  u  u  
+                     a  t  t  t        t  _  _  _  _  
+                     m  0  1  2        3  d  d  d  a  
+                     _                    0  1  7  1  
+                     a                             3  
+                     1                                
+                     0                                
+
+
+
+
+VCC = Supply Voltage pin for the device core
+
+GND = GND pin which must be connected to ground
+
+TMS,TDI,TDO,TDI = JTAG pins reserved for JTAG interface
+
+NC = Unused I/O pins which must be unconnected on the board
+
+Universal-Interconnect-Multiplexer assignments
+------------------------------------------------
+FanIn assignment for block A [25]
+{
+cpu_d7,cpu_a13,cpu_d1,cpu_d0,cpu_d2,cpld_aux5,cpu_a14,cpu_rw,
+id00150,id00153,id00138,id00141,id00142,id00137,id00139,id00135,id00140,id00136,id00143,id00134,id00149,id00157,id00152,
+ppu_a12,
+romsel_n,
+}
+Multiplexer assignment for block A
+id00150			(MC1	FB)  : MUX 0		Ref (A2fb)
+id00153			(MC9	FB)  : MUX 1		Ref (A10fb)
+id00138			(MC2	FB)  : MUX 2		Ref (A3fb)
+cpu_d7			(MC15	P)   : MUX 3		Ref (C37p)
+id00141			(MC8	FB)  : MUX 5		Ref (A9fb)
+id00142			(MC17	FB)  : MUX 7		Ref (C47fb)
+id00137			(MC10	FB)  : MUX 9		Ref (A12fb)
+ppu_a12			(MC18	P)   : MUX 11		Ref (A3p)
+cpu_a13			(MC22	P)   : MUX 15		Ref (C40p)
+romsel_n		(MC25	FB)  : MUX 17		Ref (OE1)
+id00139			(MC3	FB)  : MUX 18		Ref (A4fb)
+id00135			(MC5	FB)  : MUX 20		Ref (A6fb)
+id00140			(MC12	FB)  : MUX 21		Ref (A14fb)
+id00136			(MC6	FB)  : MUX 22		Ref (A7fb)
+cpu_d1			(MC21	P)   : MUX 23		Ref (C36p)
+id00143			(MC11	FB)  : MUX 25		Ref (A13fb)
+id00134			(MC4	FB)  : MUX 26		Ref (A5fb)
+cpu_d0			(MC20	P)   : MUX 27		Ref (C35p)
+cpu_d2			(MC19	P)   : MUX 28		Ref (A14p)
+cpld_aux5		(MC14	P)   : MUX 30		Ref (A16p)
+id00149			(MC16	FB)  : MUX 31		Ref (C42fb)
+cpu_a14			(MC23	P)   : MUX 34		Ref (C41p)
+cpu_rw			(MC24	FB)  : MUX 36		Ref (GCLR)
+id00157			(MC7	FB)  : MUX 38		Ref (A8fb)
+id00152			(MC13	FB)  : MUX 39		Ref (A15fb)
+
+FanIn assignment for block B [28]
+{
+cpu_d7,cpu_a13,cpld_aux5,cpu_a14,cpu_rw,
+id00150,id00155,id00138,id00141,id00142,id00137,id00139,id00143,id00136,id00159,id00134,id00140,id00149,id00154,id00152,
+ppu_a12,ppu_wr_n,ppu_a11,ppu_a10,
+romsel_n,
+slot2,slot1,slot0,
+}
+Multiplexer assignment for block B
+id00150			(MC1	FB)  : MUX 0		Ref (A2fb)
+id00155			(MC19	FB)  : MUX 1		Ref (C45fb)
+id00138			(MC2	FB)  : MUX 2		Ref (A3fb)
+cpu_d7			(MC15	P)   : MUX 3		Ref (C37p)
+id00141			(MC6	FB)  : MUX 5		Ref (A9fb)
+id00142			(MC20	FB)  : MUX 7		Ref (C47fb)
+id00137			(MC7	FB)  : MUX 9		Ref (A12fb)
+ppu_a12			(MC21	P)   : MUX 11		Ref (A3p)
+cpu_a13			(MC24	P)   : MUX 15		Ref (C40p)
+ppu_wr_n		(MC26	FB)  : MUX 16		Ref (OE2)
+ppu_a11			(MC22	P)   : MUX 17		Ref (A4p)
+id00139			(MC3	FB)  : MUX 18		Ref (A4fb)
+romsel_n		(MC28	FB)  : MUX 19		Ref (OE1)
+slot2			(MC12	P)   : MUX 21		Ref (B17p)
+ppu_a10			(MC23	P)   : MUX 23		Ref (A5p)
+id00143			(MC8	FB)  : MUX 25		Ref (A13fb)
+id00136			(MC5	FB)  : MUX 26		Ref (A7fb)
+id00159			(MC18	FB)  : MUX 27		Ref (C43fb)
+id00134			(MC4	FB)  : MUX 28		Ref (A5fb)
+id00140			(MC9	FB)  : MUX 29		Ref (A14fb)
+cpld_aux5		(MC11	P)   : MUX 30		Ref (A16p)
+slot1			(MC13	P)   : MUX 31		Ref (B19p)
+cpu_a14			(MC25	P)   : MUX 32		Ref (C41p)
+id00149			(MC17	FB)  : MUX 33		Ref (C42fb)
+slot0			(MC14	P)   : MUX 35		Ref (B20p)
+cpu_rw			(MC27	FB)  : MUX 36		Ref (GCLR)
+id00154			(MC16	FB)  : MUX 37		Ref (C41fb)
+id00152			(MC10	FB)  : MUX 39		Ref (A15fb)
+
+FanIn assignment for block C [23]
+{
+M2,
+cpu_a13,cpu_d7,cpu_d0,cpld_aux5,cpu_a14,cpu_rw,
+id00150,id00155,id00138,id00146,id00142,id00137,id00154,id00159,id00149,id00143,id00135,
+link_miso,link_attn,link_ready,
+romsel_n,
+slot3,
+}
+Multiplexer assignment for block C
+id00150			(MC1	FB)  : MUX 0		Ref (A2fb)
+id00155			(MC12	FB)  : MUX 1		Ref (C45fb)
+id00138			(MC2	FB)  : MUX 2		Ref (A3fb)
+id00146			(MC14	FB)  : MUX 5		Ref (C48fb)
+id00142			(MC13	FB)  : MUX 7		Ref (C47fb)
+id00137			(MC4	FB)  : MUX 9		Ref (A12fb)
+cpu_a13			(MC16	P)   : MUX 15		Ref (C40p)
+link_miso		(MC18	P)   : MUX 16		Ref (D57p)
+cpu_d7			(MC8	P)   : MUX 17		Ref (C37p)
+romsel_n		(MC23	FB)  : MUX 19		Ref (OE1)
+link_attn		(MC20	P)   : MUX 20		Ref (D64p)
+id00154			(MC9	FB)  : MUX 21		Ref (C41fb)
+id00159			(MC11	FB)  : MUX 23		Ref (C43fb)
+cpu_d0			(MC15	P)   : MUX 25		Ref (C35p)
+link_ready		(MC19	P)   : MUX 26		Ref (D62p)
+cpld_aux5		(MC6	P)   : MUX 30		Ref (A16p)
+id00149			(MC10	FB)  : MUX 31		Ref (C42fb)
+M2			(MC21	FB)  : MUX 33		Ref (GCLK)
+cpu_a14			(MC17	P)   : MUX 34		Ref (C41p)
+id00143			(MC5	FB)  : MUX 35		Ref (A13fb)
+cpu_rw			(MC22	FB)  : MUX 36		Ref (GCLR)
+slot3			(MC7	P)   : MUX 37		Ref (C33p)
+id00135			(MC3	FB)  : MUX 38		Ref (A6fb)
+
+FanIn assignment for block D [11]
+{
+cpu_a13,cpu_d7,cpu_d0,cpld_aux5,cpu_a14,cpu_rw,
+id00135,id00152,
+link_mosi5,link_sck5,
+romsel_n,
+}
+Multiplexer assignment for block D
+link_mosi5		(MC6	P)   : MUX 1		Ref (D52p)
+cpu_a13			(MC8	P)   : MUX 3		Ref (C40p)
+link_sck5		(MC5	P)   : MUX 9		Ref (D51p)
+romsel_n		(MC11	FB)  : MUX 13		Ref (OE1)
+cpu_d7			(MC4	P)   : MUX 17		Ref (C37p)
+id00135			(MC1	FB)  : MUX 20		Ref (A6fb)
+cpu_d0			(MC7	P)   : MUX 25		Ref (C35p)
+cpld_aux5		(MC3	P)   : MUX 30		Ref (A16p)
+id00152			(MC2	FB)  : MUX 31		Ref (A15fb)
+cpu_a14			(MC9	P)   : MUX 34		Ref (C41p)
+cpu_rw			(MC10	FB)  : MUX 38		Ref (GCLR)
+
+Creating JEDEC file mapper.jed ...
+
+TQFP44 programmed logic:
+-----------------------------------
+ciram_a10 = ((!id00134.Q & id00154.Q & ppu_a10)
+	# (id00134.Q & !id00154.Q)
+	# (id00134.Q & ppu_a11));
+
+!chr_we_n = (!ppu_wr_n & id00152.Q);
+
+!prg_oe_n = (!romsel_n & cpu_rw);
+
+!prg_we_n = (!romsel_n & !cpu_rw & id00152.Q);
+
+id00138.D = !cpu_rw;
+
+cpu_d7 = ((id00135.Q & link_miso)
+	# (!id00135.Q & link_ready));
+
+id00149.D = link_attn;
+
+id00150.D = id00149.Q;
+
+link_cs5 = !id00135.Q;
+
+chr_a14 = ((ppu_a12 & id00141.Q & id00136.Q)
+	# (id00139.Q & !id00141.Q)
+	# (!ppu_a12 & id00139.Q));
+
+chr_a12 = ((ppu_a12 & !id00141.Q)
+	# (!ppu_a12 & id00141.Q & id00157.Q)
+	# (ppu_a12 & id00153.Q));
+
+chr_a13 = ((ppu_a12 & id00141.Q & id00155.Q)
+	# (id00159.Q & !id00141.Q)
+	# (!ppu_a12 & id00159.Q));
+
+!id00021Q = (cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpld_aux5.Q);
+
+!id00040Q = (!id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN & !cpu_a13);
+
+!id00025Q = (!cpu_rw & cpu_a14 & cpu_a13 & !cpld_aux5.Q & romsel_n);
+
+!id00026Q = (cpu_d2 & !cpu_rw & cpu_a14 & cpu_a13 & !cpld_aux5.Q & romsel_n);
+
+!id00055Q = (cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN);
+
+!id00051Q = (!id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpu_a13);
+
+!id00047Q = (cpu_a14 & cpu_a13 & !cpld_aux5.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & !cpu_d7.PIN);
+
+id00142.D = ((id00142.Q & cpu_rw)
+	# (!romsel_n & !cpu_rw & !id00138.Q & !id00146.Q & !cpu_d7.PIN & !id00137.Q)
+	# (id00142.Q & id00138.Q)
+	# (id00142.Q & romsel_n));
+
+id00137.D = ((id00137.Q & cpu_rw)
+	# (!id00137.Q & !romsel_n & !cpu_rw & !id00138.Q & id00140.Q & !cpu_d7.PIN)
+	# (id00137.Q & id00138.Q)
+	# (id00137.Q & romsel_n));
+
+id00140.D = ((id00140.Q & cpu_rw)
+	# (!romsel_n & !cpu_rw & !id00138.Q & id00143.Q & !cpu_d7.PIN & !id00137.Q)
+	# (id00140.Q & id00138.Q)
+	# (id00140.Q & romsel_n));
+
+id00143.D = ((id00143.Q & cpu_rw)
+	# (!romsel_n & !cpu_rw & !id00138.Q & id00142.Q & !cpu_d7.PIN & !id00137.Q)
+	# (id00143.Q & id00138.Q)
+	# (id00143.Q & romsel_n));
+
+id00146.D = ((id00146.Q & cpu_rw)
+	# (!romsel_n & !cpu_rw & !id00138.Q & !cpu_d7.PIN & !id00137.Q & !cpu_d0)
+	# (id00146.Q & id00138.Q)
+	# (id00146.Q & romsel_n));
+
+!slot3.D = ((id00146.Q & cpu_a14 & cpu_a13 & !cpld_aux5.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & !cpu_d7.PIN)
+	# (id00149.Q & !id00150.Q)
+	# (!slot3.Q & id00047Q));
+
+id00134.D = ((id00140.Q & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN & !cpu_a13)
+	# (id00040Q & id00134.Q));
+
+id00139.D = ((id00142.Q & cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN)
+	# (id00055Q & id00139.Q));
+
+id00135.D = ((!cpu_d1 & !cpu_rw & cpu_a14 & cpu_a13 & !cpld_aux5.Q & romsel_n)
+	# (id00025Q & id00135.Q));
+
+id00136.D = ((id00051Q & id00136.Q)
+	# (id00142.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpu_a13));
+
+link_sck5.D = ((id00025Q & link_sck5.Q)
+	# (cpu_d7.PIN & !cpu_rw & cpu_a14 & cpu_a13 & !cpld_aux5.Q & romsel_n));
+
+id00141.D = ((cpu_d0 & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN & !cpu_a13)
+	# (id00040Q & id00141.Q));
+
+!slot0.D = ((!id00140.Q & cpu_a14 & cpu_a13 & !cpld_aux5.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & !cpu_d7.PIN)
+	# (id00149.Q & !id00150.Q)
+	# (!slot0.Q & id00047Q));
+
+id00152.D = ((id00021Q & id00026Q & id00152.Q & !id00149.Q)
+	# (id00026Q & id00150.Q & cpu_d0 & cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpld_aux5.Q)
+	# (id00026Q & !id00149.Q & cpu_d0 & cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpld_aux5.Q)
+	# (id00021Q & id00026Q & id00150.Q & id00152.Q));
+
+!slot1.D = ((!id00143.Q & cpu_a14 & cpu_a13 & !cpld_aux5.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & !cpu_d7.PIN)
+	# (id00149.Q & !id00150.Q)
+	# (!slot1.Q & id00047Q));
+
+!slot2.D = ((!id00142.Q & cpu_a14 & cpu_a13 & !cpld_aux5.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & !cpu_d7.PIN)
+	# (id00149.Q & !id00150.Q)
+	# (!slot2.Q & id00047Q));
+
+id00153.D = ((id00051Q & id00153.Q)
+	# (id00140.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpu_a13));
+
+id00154.D = ((id00143.Q & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN & !cpu_a13)
+	# (id00040Q & id00154.Q));
+
+id00157.D = ((id00140.Q & cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN)
+	# (id00055Q & id00157.Q));
+
+id00155.D = ((id00051Q & id00155.Q)
+	# (id00143.Q & !id00138.Q & !romsel_n & !cpu_rw & id00137.Q & cpu_a14 & !cpu_d7.PIN & !cpu_a13));
+
+link_mosi5.D = ((id00025Q & link_mosi5.Q)
+	# (cpu_d0 & !cpu_rw & cpu_a14 & cpu_a13 & !cpld_aux5.Q & romsel_n));
+
+!cpld_aux5.D = ((!cpld_aux5.Q & id00026Q)
+	# (id00149.Q & !id00150.Q));
+
+id00159.D = ((id00143.Q & cpu_a13 & !id00138.Q & !romsel_n & !cpu_rw & !cpu_a14 & id00137.Q & !cpu_d7.PIN)
+	# (id00055Q & id00159.Q));
+
+id00138.C = !M2;
+
+cpu_d7.OE = (M2 & cpu_rw & cpu_a14 & cpu_a13 & !cpld_aux5.Q & romsel_n);
+
+id00149.C = !M2;
+
+id00150.C = !M2;
+
+id00142.C = !M2;
+
+id00137.C = !M2;
+
+id00140.C = !M2;
+
+id00143.C = !M2;
+
+id00146.C = !M2;
+
+slot3.C = !M2;
+
+id00134.C = !M2;
+
+id00139.C = !M2;
+
+id00135.C = !M2;
+
+id00136.C = !M2;
+
+link_sck5.C = !M2;
+
+id00141.C = !M2;
+
+slot0.C = !M2;
+
+id00152.C = !M2;
+
+slot1.C = !M2;
+
+slot2.C = !M2;
+
+id00153.C = !M2;
+
+id00154.C = !M2;
+
+id00157.C = !M2;
+
+id00155.C = !M2;
+
+link_mosi5.C = !M2;
+
+cpld_aux5.C = !M2;
+
+id00159.C = !M2;
+
+
+TQFP44 Pin/Node Placement:
+------------------------------------
+Pin 1  = TDI; /* MC 8 */
+Pin 2  = ppu_a10; /* MC 5 */
+Pin 3  = ppu_a11; /* MC 4 */
+Pin 5  = ppu_a12; /* MC 3 */
+Pin 6  = chr_a12; /* MC 1 */
+Pin 7  = TMS; /* MC 32 */
+Pin 8  = chr_a13; /* MC 30 */
+Pin 10 = chr_a14; /* MC 25 */ 
+Pin 11 = chr_we_n; /* MC 24 */ 
+Pin 12 = ciram_a10; /* MC 21 */ 
+Pin 13 = slot0; /* MC 20 */ 
+Pin 14 = slot1; /* MC 19 */ 
+Pin 15 = slot2; /* MC 17 */ 
+Pin 18 = slot3; /* MC 33 */ 
+Pin 19 = cpu_d0; /* MC 35 */ 
+Pin 20 = cpu_d1; /* MC 36 */ 
+Pin 21 = cpu_d7; /* MC 37 */ 
+Pin 22 = cpu_a13; /* MC 40 */ 
+Pin 23 = cpu_a14; /* MC 41 */ 
+Pin 25 = prg_oe_n; /* MC 46 */ 
+Pin 26 = TCK; /* MC 48 */ 
+Pin 27 = prg_we_n; /* MC 49 */ 
+Pin 28 = link_sck5; /* MC 51 */ 
+Pin 30 = link_mosi5; /* MC 52 */ 
+Pin 31 = link_cs5; /* MC 53 */ 
+Pin 32 = TDO; /* MC 56 */ 
+Pin 33 = link_miso; /* MC 57 */ 
+Pin 34 = link_ready; /* MC 62 */ 
+Pin 35 = link_attn; /* MC 64 */ 
+Pin 37 = M2;
+Pin 38 = romsel_n;
+Pin 39 = cpu_rw;
+Pin 40 = ppu_wr_n;
+Pin 42 = cpld_aux5; /* MC 16 */ 
+Pin 43 = cpu_d2; /* MC 14 */ 
+PINNODE 311 = id00051Q; /* MC 11 Foldback */
+PINNODE 312 = id00055Q; /* MC 12 Foldback */
+PINNODE 313 = id00026Q; /* MC 13 Foldback */
+PINNODE 314 = id00025Q; /* MC 14 Foldback */
+PINNODE 315 = id00040Q; /* MC 15 Foldback */
+PINNODE 316 = id00021Q; /* MC 16 Foldback */
+PINNODE 332 = id00047Q; /* MC 32 Foldback */
+PINNODE 345 = FB_3_id00047Q; /* MC 45 Foldback */
+PINNODE 346 = FB_3_id00051Q; /* MC 46 Foldback */
+PINNODE 347 = FB_3_id00055Q; /* MC 47 Foldback */
+PINNODE 348 = FB_3_id00040Q; /* MC 48 Foldback */
+PINNODE 364 = FB_4_id00025Q; /* MC 64 Foldback */
+PINNODE 602 = id00150; /* MC 2 Feedback */
+PINNODE 603 = id00138; /* MC 3 Feedback */
+PINNODE 604 = id00139; /* MC 4 Feedback */
+PINNODE 605 = id00134; /* MC 5 Feedback */
+PINNODE 606 = id00135; /* MC 6 Feedback */
+PINNODE 607 = id00136; /* MC 7 Feedback */
+PINNODE 608 = id00157; /* MC 8 Feedback */
+PINNODE 609 = id00141; /* MC 9 Feedback */
+PINNODE 610 = id00153; /* MC 10 Feedback */
+PINNODE 612 = id00137; /* MC 12 Feedback */
+PINNODE 613 = id00143; /* MC 13 Feedback */
+PINNODE 614 = id00140; /* MC 14 Feedback */
+PINNODE 615 = id00152; /* MC 15 Feedback */
+PINNODE 641 = id00154; /* MC 41 Feedback */
+PINNODE 642 = id00149; /* MC 42 Feedback */
+PINNODE 643 = id00159; /* MC 43 Feedback */
+PINNODE 645 = id00155; /* MC 45 Feedback */
+PINNODE 647 = id00142; /* MC 47 Feedback */
+PINNODE 648 = id00146; /* MC 48 Feedback */
+
+** Resource Usage **
+
+
+DCERP Field = Summary of Allocations.
+|||||
+|||||_Preset [p,-]       ==  p = PT preset, - No Preset.
+||||
+||||__Reset [g,r,-]      ==  g= Global AR, r = PT reset, - No reset.
+|||
+|||___Clock Enable [e,-] ==  e = Product Term, - always enabled.
+||
+||____Clock [c,g,-],     ==  c = Product term, g = Global term, - No Clock.
+|
+|_____Type [C,D,L,T],    ==  Register type C= combin, D=dff, L=latch, T=tff.
+
+For input only = INPUT.
+
+
+SO Pin Options Field = Summary of Allocations.
+||
+||_OpenCol [o,-]      ==  o = Open Collector enabled, - CMOS drive.
+|
+|__Slew [s,f]         ==  Output Slew/Drive rate, s = slow/low, f = fast/hi drive.
+
+
+MCell Pin# Oe   PinDrive   DCERP  FBDrive  DCERP  Foldback      CascadeOut     TotPT SO
+MC1   6    on   chr_a12    C----  --              --            --             3     f- 
+MC2   0         --                id00150  Dg---  --            --             1     f- 
+MC3   5    --   ppu_a12    INPUT  id00138  Dg---  --            --             1     f- 
+MC4   3    --   ppu_a11    INPUT  id00139  Dg---  --            --             2     f- 
+MC5   2    --   ppu_a10    INPUT  id00134  Dg---  --            --             2     f- 
+MC6   0         --                id00135  Dg---  --            --             2     f- 
+MC7   0         --                id00136  Dg---  --            --             2     f- 
+MC8   1    --   TDI        INPUT  id00157  Dg---  --            --             2     f- 
+MC9   0         --                id00141  Dg---  --            --             2     f- 
+MC10  0         --                id00153  Dg---  --            --             2     f- 
+MC11  44        --                --              id00051Q      --             1     f- 
+MC12  0         --                id00137  Dg---  id00055Q      --             5     f- 
+MC13  0         --                id00143  Dg---  id00026Q      --             5     f- 
+MC14  43   --   cpu_d2     INPUT  id00140  Dg---  id00025Q      --             5     f- 
+MC15  0         --                id00152  Dg---  id00040Q      --             5     f- 
+MC16  42   on   cpld_aux5  Dg---  --              id00021Q      --             3     f- 
+MC17  15   on   slot2      Dg---  --              --            --             3     f- 
+MC18  0         --                --              --            --             0     f- 
+MC19  14   on   slot1      Dg---  --              --            --             3     f- 
+MC20  13   on   slot0      Dg---  --              --            --             3     f- 
+MC21  12   on   ciram_a10  C----  --              --            --             3     f- 
+MC22  0         --                --              --            --             0     f- 
+MC23  0         --                --              --            --             0     f- 
+MC24  11   on   chr_we_n   C----  --              --            --             1     f- 
+MC25  10   on   chr_a14    C----  --              --            --             3     f- 
+MC26  0         --                --              --            --             0     f- 
+MC27  0         --                --              --            --             0     f- 
+MC28  0         --                --              --            --             0     f- 
+MC29  0         --                --              --            --             0     f- 
+MC30  8    on   chr_a13    C----  --              --            --             3     f- 
+MC31  0         --                --              --            --             0     f- 
+MC32  7    --   TMS        INPUT  --              id00047Q      --             1     f- 
+MC33  18   on   slot3      Dg---  --              --            --             3     f- 
+MC34  0         --                --              --            --             0     f- 
+MC35  19   --   cpu_d0     INPUT  --              --            --             0     f- 
+MC36  20   --   cpu_d1     INPUT  --              --            --             0     f- 
+MC37  21   PT   cpu_d7     C----  --              --            --             3     f- 
+MC38  0         --                --              --            --             0     f- 
+MC39  0         --                --              --            --             0     f- 
+MC40  22   --   cpu_a13    INPUT  --              --            --             0     f- 
+MC41  23   --   cpu_a14    INPUT  id00154  Dg---  --            --             2     f- 
+MC42  0         --                id00149  Dg---  --            --             1     f- 
+MC43  0         --                id00159  Dg---  --            --             2     f- 
+MC44  0         --                --              --            --             0     f- 
+MC45  0         --                id00155  Dg---  FB_3_id00047Q --             3     f- 
+MC46  25   on   prg_oe_n   C----  --              FB_3_id00051Q --             2     f- 
+MC47  0         --                id00142  Dg---  FB_3_id00055Q --             5     f- 
+MC48  26   --   TCK        INPUT  id00146  Dg---  FB_3_id00040Q --             5     f- 
+MC49  27   on   prg_we_n   C----  --              --            --             1     f- 
+MC50  0         --                --              --            --             0     f- 
+MC51  28   on   link_sck5  Dg---  --              --            --             2     f- 
+MC52  30   on   link_mosi5 Dg---  --              --            --             2     f- 
+MC53  31   on   link_cs5   C----  --              --            --             1     f- 
+MC54  0         --                --              --            --             0     f- 
+MC55  0         --                --              --            --             0     f- 
+MC56  32   --   TDO        C----  --              --            --             0     f- 
+MC57  33   --   link_miso  INPUT  --              --            --             0     f- 
+MC58  0         --                --              --            --             0     f- 
+MC59  0         --                --              --            --             0     f- 
+MC60  0         --                --              --            --             0     f- 
+MC61  0         --                --              --            --             0     f- 
+MC62  34   --   link_ready INPUT  --              --            --             0     f- 
+MC63  0         --                --              --            --             0     f- 
+MC64  35   --   link_attn  INPUT  --              FB_4_id00025Q --             1     f- 
+MC0   40        ppu_wr_n   INPUT  --              --            --             0     f- 
+MC0   39        cpu_rw     INPUT  --              --            --             0     f- 
+MC0   38        romsel_n   INPUT  --              --            --             0     f- 
+MC0   37        M2         INPUT  --              --            --             0     f- 
+
+Logic Array Block			Macro Cells	I/O Pins	Foldbacks	TotalPT	FanIN		Cascades
+A: MC1	- MC16		15/16(93%)	7/16(43%)	6/16(37%)	43/80(53%)	25/40(62%)	0
+B: MC17	- MC32		7/16(43%)	8/16(50%)	1/16(6%)	20/80(25%)	28/40(70%)	0
+C: MC33	- MC48		9/16(56%)	8/16(50%)	4/16(25%)	26/80(32%)	23/40(57%)	0
+D: MC49	- MC64		5/16(31%)	8/16(50%)	1/16(6%)	7/80(8%)	11/40(27%)	0
+
+Total dedicated input used:	4/4 	(100%)
+Total I/O pins used		31/32 	(96%)
+Total Macro cells used 		36/64 	(56%)
+Total Flip-Flop used 		26/64 	(40%)
+Total Foldback logic used 	12/64 	(18%)
+Total Nodes+FB/MCells 		48/64 	(75%)
+Total cascade used 		0
+Total input pins 			18
+Total output pins 		17
+Total Pts 				96
+Creating pla file mapper.tt3 with 0 inputs 0 outputs, 0 pins 0 nodes and 0 pterms...
+
+----------------  End fitter, Design FITS
+$Device TQFP44 fits; JTAG ON; Secure OFF
+FIT1504 completed in 0.00 seconds
