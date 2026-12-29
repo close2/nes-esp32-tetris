@@ -7,8 +7,8 @@ Qty,References,Value,Footprint,Part,Source,Note
 1,Q1,2N7002,SOT-23,2N7002,inventory,
 1,R1,1R,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,RNCP1206FTD1R00,inventory,With the capacitors behind it: keeps the current steps of the radio off the 5 V rail of the console
 2,R2 R14,10k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,,common value,"R2: Keeps the program flash deselected on the bench, where nothing drives the CPU bus. M2 is held low there by its sense divider, so the mapper keeps its power-on state. R14: High values: the CPU drives M2 only weakly."
-14,R3 R4 R5 R7 R9 R11 R13 R16 R17 R18 R19 R20 R21 R22,1k,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,CRG0603F1K0,inventory,"R3: Keeps the JTAG clock quiet when nothing drives it. R4: No take-over request while the ESP32 starts. R5: EN pull-up; with the 10u capacitor gives a 10 ms power-on delay. R16: Spare line between mapper and ESP32, direction not fixed yet. R17 R18 R19: Limits the current into the ESP32 when a 5 V programmer drives J3. R21: Shift register outputs off by default."
-5,R6 R8 R10 R12 R23,470,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,ERJ-3GEYJ471V,inventory,
+15,R3 R4 R5 R7 R9 R11 R13 R17 R18 R19 R20 R21 R22 R24 R25,1k,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,CRG0603F1K0,inventory,R3: Keeps the JTAG clock quiet when nothing drives it. R4: No take-over request while the ESP32 starts. R5: EN pull-up; with the 10u capacitor gives a 10 ms power-on delay. R17 R18 R19: Limits the current into the ESP32 when a 5 V programmer drives J3. R21: Shift register outputs off by default. R24: No command offered while the ESP32 starts or has no program. R25: Lower half of the divider for the run signal.
+6,R6 R8 R10 R12 R16 R23,470,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,ERJ-3GEYJ471V,inventory,R16: Mapper output: high while a game runs. Divider with the 1k below.
 1,R15,22k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,,common value,
 1,U1,ESP32-WROOM-32E,ESP32-WROOM-32E_TightCourtyard,ESP32-WROOM-32E,inventory,Any ESP32-WROOM-32 fits. Antenna at the top edge; no copper below it.
 1,U2,AP2115M-3.3,SOIC-8_3.9x4.9mm_P1.27mm,AP2115M-3.3TRG1,inventory,

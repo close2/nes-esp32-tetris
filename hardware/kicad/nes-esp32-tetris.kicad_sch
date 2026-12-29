@@ -14396,7 +14396,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "470"
 			(at 525.54 301.02 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14423,7 +14423,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Spare line between mapper and ESP32, direction not fixed yet"
+		(property "Description" "Mapper output: high while a game runs. Divider with the 1k below"
 			(at 523.24 299.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14432,7 +14432,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CRG0603F1K0"
+		(property "MPN" "ERJ-3GEYJ471V"
 			(at 523.24 299.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19810,6 +19810,330 @@
 		(stroke (width 0) (type default))
 		(uuid "f5f772e6-294c-57a2-871c-0808485e41c0")
 	)
+	(symbol
+		(lib_id "Device:R")
+		(at 457.2 200.66 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "45e08dcf-3c90-58a8-81be-b6282a1d6c34")
+		(property "Reference" "R24"
+			(at 459.5 199.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 459.5 201.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+			(at 457.2 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "No command offered while the ESP32 starts or has no program"
+			(at 457.2 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "MPN" "CRG0603F1K0"
+			(at 457.2 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Source" "inventory"
+			(at 457.2 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "1" (uuid "8558f44a-b560-52f7-8221-34f2c94b4478"))
+		(pin "2" (uuid "799e4c09-87df-5657-9384-908a0985cdfa"))
+		(instances
+			(project "nes-esp32-tetris"
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R24") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 457.2 196.85) (xy 457.2 194.31))
+		(stroke (width 0) (type default))
+		(uuid "008b3493-4e22-58f3-966f-8c8411ed2152")
+	)
+	(label "LINK_READY"
+		(at 457.2 194.31 90)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "b5b98bd8-a3c2-59fa-a4a4-24c22579e5d4")
+	)
+	(wire
+		(pts (xy 457.2 204.47) (xy 457.2 207.01))
+		(stroke (width 0) (type default))
+		(uuid "ba9b2b43-f692-5006-95cb-d4c2c618dbdd")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 457.2 207.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8a1640fd-ed41-562f-8f86-16ada0137d87")
+		(property "Reference" "#PWR085"
+			(at 457.2 207.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 457.2 211.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1 1))
+			)
+		)
+		(property "Footprint" ""
+			(at 457.2 207.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 207.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 457.2 207.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "1" (uuid "15ea3ea5-193a-55ec-85d4-563a0b54d8ec"))
+		(instances
+			(project "nes-esp32-tetris"
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR085") (unit 1))
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 523.24 320.04 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "35ca2a15-6837-5787-817f-726b77c33f5f")
+		(property "Reference" "R25"
+			(at 525.54 318.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 525.54 321.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+			(at 523.24 320.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 523.24 320.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "Lower half of the divider for the run signal"
+			(at 523.24 320.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "MPN" "CRG0603F1K0"
+			(at 523.24 320.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Source" "inventory"
+			(at 523.24 320.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "1" (uuid "423fb047-23b4-5d4b-b7b8-f72a4050ca73"))
+		(pin "2" (uuid "2a1657b3-fc4a-5e6e-bb91-400caa3344e7"))
+		(instances
+			(project "nes-esp32-tetris"
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R25") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 523.24 316.23) (xy 523.24 313.69))
+		(stroke (width 0) (type default))
+		(uuid "59b54949-9a9b-5979-be8e-76af40787d7b")
+	)
+	(label "CPLD_AUX"
+		(at 523.24 313.69 90)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "e7417ead-c885-50c4-85c1-0cc87ce1dd8a")
+	)
+	(wire
+		(pts (xy 523.24 323.85) (xy 523.24 326.39))
+		(stroke (width 0) (type default))
+		(uuid "b7f6ec6f-4159-5e0a-b724-d2f5db059c49")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 523.24 326.39 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c9e35e88-4b72-5ad9-87bc-787701de38a2")
+		(property "Reference" "#PWR086"
+			(at 523.24 326.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 523.24 330.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1 1))
+			)
+		)
+		(property "Footprint" ""
+			(at 523.24 326.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 523.24 326.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 523.24 326.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "1" (uuid "7348c2af-f6d6-54bd-8145-ea9a08a72d9a"))
+		(instances
+			(project "nes-esp32-tetris"
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR086") (unit 1))
+			)
+		)
+	)
 	(wire
 		(pts (xy 709.93 411.48) (xy 722.63 411.48))
 		(stroke (width 0) (type default))
@@ -19893,8 +20217,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8a1640fd-ed41-562f-8f86-16ada0137d87")
-		(property "Reference" "#PWR085"
+		(uuid "b85a809d-2540-5d64-acd5-9fc3afa7401a")
+		(property "Reference" "#PWR087"
 			(at 434.34 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19938,10 +20262,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "15ea3ea5-193a-55ec-85d4-563a0b54d8ec"))
+		(pin "1" (uuid "3d34d98a-3c44-5026-926a-d5bd8adb33cf"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR085") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR087") (unit 1))
 			)
 		)
 	)
@@ -20023,8 +20347,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c9e35e88-4b72-5ad9-87bc-787701de38a2")
-		(property "Reference" "#PWR086"
+		(uuid "5849009c-fd48-5460-b01c-c3c55f03b19c")
+		(property "Reference" "#PWR088"
 			(at 434.34 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20068,10 +20392,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "7348c2af-f6d6-54bd-8145-ea9a08a72d9a"))
+		(pin "1" (uuid "1f349c56-6aab-5ee9-9fb2-a52bd01726bf"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR086") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR088") (unit 1))
 			)
 		)
 	)

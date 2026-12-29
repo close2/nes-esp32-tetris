@@ -34,5 +34,4 @@ State of the checks: schematic 0 errors, netlist equal to `design.py`, board 0 e
 ## Before ordering
 
 Read "Open work" in [../docs/design.md](../docs/design.md). The pin assignment of the CPLD is confirmed
-by its fitter. The height of the parts is not checked against a shell, and one resistor is missing
-(a pull-down on the READY line).
+by its fitter. The height of the parts is not checked against a shell.

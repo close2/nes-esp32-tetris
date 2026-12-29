@@ -269,8 +269,8 @@ for _i, (_hi, _lo, _x) in enumerate([("LINK_SCK5", "LINK_SCK", -17.0),
 R("10k", "M2", "M2_SENSE", (-2.6, 33.0), 90, (DVX + 64 * M, DVY), 0, big=True,
   note="High values: the CPU drives M2 only weakly")
 R("22k", "M2_SENSE", "GND", (0.4, 33.0), 90, (DVX + 64 * M, DVY + 8 * M), 0, big=True)
-R("1k", "CPLD_AUX5", "CPLD_AUX", (3.4, 30.2), 0, (DVX + 80 * M, DVY), 0,
-  note="Spare line between mapper and ESP32, direction not fixed yet")
+R("470", "CPLD_AUX5", "CPLD_AUX", (3.4, 30.2), 0, (DVX + 80 * M, DVY), 0,
+  note="Mapper output: high while a game runs. Divider with the 1k below")
 for _i, (_a, _b, _x) in enumerate([("ESP_TCK", "JTAG_TCK", 12.0), ("ESP_TMS", "JTAG_TMS", 15.4),
                                    ("ESP_TDI", "JTAG_TDI", 18.8)]):
     R("1k", _a, _b, (_x, 55.4), 90, (DVX + (96 + 16 * _i) * M, DVY), 0,
@@ -353,6 +353,12 @@ LINKS.append((_r.ref, 2, "D2", 2))
 FLAGS = [("GND", (SX - 6 * M, SY + 10 * M), 0), ("+5V", (SX - 6 * M, SY - 6 * M), 180),
          ("PROG_5V", (SX + 70 * M, SY - 2 * M), 270), ("VLDO", (SX + 16 * M, SY - 6 * M), 180)]
 POWER_NETS = {"GND": "power:GND", "+3V3": "power:+3V3", "+5V": "power:+5V"}
+
+# Added after the first routing; last, so that the other references stay.
+R("1k", "LINK_READY", "GND", (16.0, 18.5), 90, (KX + 40 * M, KY + 12 * M), 0,
+  note="No command offered while the ESP32 starts or has no program")
+R("1k", "CPLD_AUX", "GND", (3.8, 32.8), 0, (DVX + 80 * M, DVY + 8 * M), 0,
+  note="Lower half of the divider for the run signal")
 
 GPIO = {
     "LINK_SCK": "GPIO18 in", "LINK_MOSI": "GPIO23 in (NES to ESP32)",
