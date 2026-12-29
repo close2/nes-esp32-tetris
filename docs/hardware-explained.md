@@ -284,7 +284,7 @@ How does a text file (`mapper.v`) end up inside a plastic 44-pin chip?
 2. **Fitting (`fit1504.exe`, via `hardware/cpld/fit.sh`)**: The CPLD equivalent of linking + place-and-route. The fitter maps every equation and flip-flop onto specific macrocells and routes signals to the exact physical pins listed in the `//PIN:` comments at the bottom of `mapper.v` (kept in sync with `hardware/gen/design.py` by `check_pins.py`). It outputs a human-readable report (`build/mapper.fit`) and a JEDEC fuse file (`mapper.jed`).
    - The fitter has accepted this design: 36 of 64 macrocells, 31 of 32 signal pins, every signal on the pin the board gives it. That matters, because a CPLD's internal wiring is limited and a fitter can refuse a pin assignment that looks perfectly reasonable — which is why one fits *before* ordering boards.
    - The fitter also writes a Verilog model of the chip as it will be programmed (gates, flip-flops and output delays). The test bench runs against that model too, see Section 8.
-3. **JTAG programming** (not done yet): `hardware/cpld/svf.sh` converts `mapper.jed` to an SVF playback file (`mapper.svf`, with the tools of `prjbureau`), which a JTAG adapter shifts into the chip over the 4-wire JTAG bus (`TCK`, `TMS`, `TDI`, `TDO`) on header `J3` (5 V). Inside the ATF1504AS, configuration lives in non-volatile EEPROM cells, so the chip keeps its logic with power off and wakes up ready instantly at power-on. (The board also wires the ESP32 to those JTAG pins through 1 kΩ resistors so the ESP32 could potentially program the CPLD itself in the future; that software is not written yet.)
+3. **JTAG programming** (not done yet): `hardware/cpld/svf.sh` converts `mapper.jed` to an SVF playback file (`mapper.svf`, with the tools of `prjbureau`), which a JTAG adapter shifts into the chip over the 4-wire JTAG bus (`TCK`, `TMS`, `TDI`, `TDO`) on header `J3` (5 V). Inside the ATF1504AS, configuration lives in non-volatile EEPROM cells, so the chip keeps its logic with power off and wakes up ready instantly at power-on. (The board also wires the ESP32 to those JTAG pins through 1 kΩ resistors, and the firmware can play the SVF file itself, so no JTAG adapter is needed: `firmware/src/jtag.toit` is a nice small example of what JTAG is at the level of four pins.)
 
 ### CPLD vs. Microcontroller vs. FPGA
 
@@ -563,7 +563,7 @@ That works because of **TTL input thresholds**. Many 5 V CMOS chips require an i
 
 A few small pull-up and pull-down resistors keep floating inputs from causing trouble at boot or on the bench:
 - `1 kΩ` pull-down on `LINK_ATTN` (`R4`): prevents a false take-over while the ESP32 is booting.
-- `1 kΩ` pull-down on `JTAG_TCK` (`R3`): keeps the JTAG clock quiet when no programmer is attached.
+- `10 kΩ` pull-down on `JTAG_TCK` (`R3`): keeps the JTAG clock quiet when nothing drives it. It is ten times the `1 kΩ` series resistor from the ESP32 on purpose: the two form a divider, and with equal values the ESP32's 3.3 V would arrive as 1.65 V, which is not a `1` for anybody.
 - `10 kΩ` pull-up on `ROMSEL_N` (`R2`): keeps the PRG flash deselected on the bench when no console drives the bus.
 - `1 kΩ` pull-up + `10 µF` capacitor on ESP32 `EN`: creates roughly a 10 ms power-on reset delay.
 - `1 kΩ` pull-down on `LINK_READY` (`R24`): no command is offered while the ESP32 starts or has no program. (The loader also copes with a floating line: a frame of noise fails its CRC and the selected game starts.)

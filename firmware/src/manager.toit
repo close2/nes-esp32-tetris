@@ -13,6 +13,14 @@ interface LoaderWriter:
   /** Calls $progress with a number from 0 to 100. */
   write-loader source/Source [progress] -> none
 
+/** Programs the mapper chip (the CPLD). */
+interface LogicWriter:
+  /** $source holds an SVF file. Calls $progress with a number from 0 to 100. */
+  write-logic source/Source [progress] -> none
+
+/** The slot number that stands for the mapper chip in an upload. */
+LOGIC-SLOT ::= 255
+
 /** The size of a loader file: the program of flash slots 0 and 1, 32 KB each. */
 LOADER-SIZE ::= 64 * 1024
 
@@ -48,11 +56,15 @@ class Manager:
   received_/int := 0
 
   loader-writer_/LoaderWriter?
+  logic-writer_/LogicWriter?
 
-  constructor --cartridge/Cartridge --staging/Staging --.directory --loader-writer/LoaderWriter?=null:
+  constructor --cartridge/Cartridge --staging/Staging --.directory
+      --loader-writer/LoaderWriter?=null
+      --logic-writer/LogicWriter?=null:
     cartridge_ = cartridge
     staging_ = staging
     loader-writer_ = loader-writer
+    logic-writer_ = logic-writer
 
   /** The number of bytes of the current file that have arrived. */
   received -> int: return received_
@@ -64,15 +76,21 @@ class Manager:
 
   Slot 0 takes the loader instead of a game: a file of $LOADER-SIZE bytes
     without a header (loader/build/loader.bin). That only works on the bench, see $LoaderWriter.
+
+  Slot $LOGIC-SLOT takes the program of the mapper chip, an SVF file
+    (hardware/cpld/mapper.svf), see $LogicWriter.
   */
   begin-upload --slot/int --size/int --sha256/ByteArray --name/string -> none:
     run_:
       if slot == 0:
         if not loader-writer_: throw "this cartridge cannot write its loader"
         if size != LOADER-SIZE: throw "a loader has $LOADER-SIZE bytes, not $size"
+      else if slot == LOGIC-SLOT:
+        if not logic-writer_: throw "this cartridge cannot program its mapper chip"
+        if not 0 < size <= staging_.capacity: throw "a file of $size bytes is too large"
       else:
         check-slot_ slot
-        if not HEADER-SIZE < size <= staging_.capacity:
+        if not HEADER-SIZE < size <= MAX-FILE-SIZE:
           throw "a file of $size bytes does not fit a slot"
       if sha256.size != 32: throw "the SHA-256 must have 32 bytes"
       staging_.reset size
@@ -110,6 +128,10 @@ class Manager:
       if slot == 0:
         set-state_ STATE-PROGRAMMING 0
         loader-writer_.write-loader staging_: set-state_ STATE-PROGRAMMING it
+        return
+      if slot == LOGIC-SLOT:
+        set-state_ STATE-PROGRAMMING 0
+        logic-writer_.write-logic staging_: set-state_ STATE-PROGRAMMING it
         return
       image := Image staging_
       set-state_ STATE-PROGRAMMING 0

@@ -3,3 +3,7 @@ description: Firmware of the NES Tetris tournament cartridge.
 license: Apache-2.0
 environment:
   sdk: ^2.0.1-ble-host.5
+dependencies:
+  host:
+    url: github.com/toitlang/pkg-host
+    version: ^1.22.0

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Turns mapper.jed into mapper.svf, the file a JTAG adapter plays into the
-# chip (erase, program, no read-back).  Then turns the result back into a
+# chip (erase, program, read back and compare).  Then turns the result back into a
 # fuse map and compares it with mapper.jed.
 #
 # Needs https://github.com/whitequark/prjbureau and the Python module bitarray:

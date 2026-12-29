@@ -11,6 +11,7 @@ The [Toit](https://toitlang.org) program of the ESP32 on the cartridge.
 | `src/cartridge.toit`, `protocol.toit`, `link.toit` | commands to the loader on the NES, [protocol](../docs/link-protocol.md) |
 | `src/store.toit` | what the ESP32 keeps in its own flash |
 | `src/bench.toit` | writes the first loader with the shift registers |
+| `src/jtag.toit` | programs the mapper chip: plays an SVF file into its JTAG port |
 | `src/pins.toit` | GPIO numbers |
 
 ## SDK
@@ -22,6 +23,7 @@ The program needs the Toit SDK with the pending Bluetooth and SPI target changes
 ## Tests
 
 ```
+toit pkg install          # once: the tests read a file through the host package
 TOIT=/path/to/toit tests/run.sh
 ```
 

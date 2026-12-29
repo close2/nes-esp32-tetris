@@ -63,7 +63,7 @@ On power-on, the loader boots the last selected slot by itself without waiting f
 - **MCU (U1):** ESP32-WROOM-32E (any ESP32-WROOM-32 fits), supplied through a 1 ohm / 100 uF filter and AP2115M-3.3 regulator (U2) to keep radio current spikes off the console's 5 V rail.
 - **Lockout (U6):** Optional ATtiny13A for [avrciczz](https://github.com/krikzz/avrciczz) on front-loaders; leave unpopulated for top-loaders (first target: NTSC top-loader).
 - **First-loader bring-up:** Because a blank cartridge has no loader, the initial loader image is written either in a PLCC-32 programmer before soldering or on the bench (out of the console) using four 74HCT595 shift registers enabled by solder jumper `JP1`.
-- **Expansion hooks:** `J3` for 5 V JTAG programming of the CPLD (also wired to the ESP32 through 1 k resistors), `J2` for serial/bench power, and `J4` carrying I2C for a future display.
+- **Expansion hooks:** `J3` for 5 V JTAG programming of the CPLD (the ESP32 is wired to the same port and can program the CPLD itself), `J2` for serial/bench power, and `J4` carrying I2C for a future display.
 
 Full component list: [hardware/bom.csv](hardware/bom.csv).
 
@@ -82,11 +82,11 @@ Full component list: [hardware/bom.csv](hardware/bom.csv).
 
 See [docs/design.md](docs/design.md#open-work) for the complete list. The main blockers before fabrication and tournament use are:
 
-- **Program a CPLD:** the JTAG file `hardware/cpld/mapper.svf` exists but has never been played into a chip.
+- **Program a CPLD:** the JTAG file `hardware/cpld/mapper.svf` exists and the ESP32 firmware can play it, but only a model of the chip has seen it.
 - **Emulate the loader with real ROMs** in an NES emulator that models real CPU/PPU timing, rather than the bus-access stand-in in `loader/sim`.
 - **Verify CHR flash writes through PPU `$2007`** on real hardware, and verify `/ROMSEL` against `M2` timing.
 - **Check mechanical fit:** component heights (ESP32 module and PLCC flash) inside a cartridge shell, and which side of the board faces the label.
-- **Minor hardware/software items:** write the Android app, add Bluetooth pairing/PIN (currently open to anyone in range), and optionally add CPLD programming from the ESP32.
+- **Minor hardware/software items:** write the mobile app (Android and iPhone), and add Bluetooth pairing/PIN (currently open to anyone in range).
 
 ---
 

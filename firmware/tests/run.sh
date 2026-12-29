@@ -5,5 +5,8 @@ set -eu
 cd "$(dirname "$0")"
 for t in *-test.toit; do
     printf '%s: ' "$t"
-    "${TOIT:-toit}" run "$t"
+    case $t in
+        jtag-test.toit) "${TOIT:-toit}" run "$t" ../../hardware/cpld/mapper.svf ;;
+        *) "${TOIT:-toit}" run "$t" ;;
+    esac
 done

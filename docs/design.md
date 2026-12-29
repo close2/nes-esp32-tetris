@@ -158,9 +158,12 @@ A new cartridge has no loader, and without a loader the console cannot write one
 The loader refuses to erase or write its own two slots, so an update of the loader also goes through
 the bench.
 
-The CPLD is programmed through J3 (JTAG, 5 V), see [hardware/cpld/](../hardware/cpld). The ESP32 is
-wired to the same pins through 1 k resistors, so it could play the programming file itself; that is
-not written.
+The CPLD is programmed through its JTAG port, see [hardware/cpld/](../hardware/cpld). The ESP32 is
+wired to that port through 1 k resistors and plays the programming file itself
+(`firmware/src/jtag.toit`): `hardware/cpld/mapper.svf` goes to "slot 255" over Bluetooth like an image,
+so a JTAG adapter is not needed. That takes about half a minute; the mapper's pins are off meanwhile, so
+a running game stops and the console needs its Reset button afterwards. An adapter (5 V) fits J3 as
+well. The program is tested against a model of the chip's port, not against a chip.
 
 ## Power
 
@@ -183,12 +186,11 @@ An independent chip that hashes what was written would connect to the same bus.
 
 | What | Why it matters |
 |---|---|
-| Program a chip with `hardware/cpld/mapper.svf` | The fitting is done and the JTAG file is made, but it has never been played into a chip. |
+| Program a chip with `hardware/cpld/mapper.svf` | The fitting is done, the JTAG file is made and the ESP32 can play it, but all of that has only met a model of the chip. |
 | Run the loader in an NES emulator, with the mapper added to it, and the real ROMs | The model in `loader/sim` is mine; an emulator has the real PPU and CPU timing. |
 | Does a real PPU write the CHR flash through `$2007`? | CHR RAM cartridges are written this way, so the write pulse exists; with flash I have not seen it proven. If not, the board needs a second way to the CHR flash. |
 | Timing of /ROMSEL against M2 | The mapper relies on /ROMSEL still showing the address when M2 falls, as MMC1 replacements do. |
 | Component height inside a cartridge shell | The ESP32 module and the PLCC chips are tall. Not checked against a shell. |
 | Which side of the board faces the label | Taken from the NESdev pin numbering; check against a real cartridge before ordering. |
 | Android app | The Bluetooth protocol is in [ble-protocol.md](ble-protocol.md). |
-| CPLD programming from the ESP32 | Saves a JTAG adapter. |
 | Bluetooth pairing | Anybody in range can change the cartridge. |

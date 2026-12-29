@@ -10,6 +10,12 @@ import system.storage
 
 import .ines
 
+/**
+The size of the staging area. A game image has at most $MAX-FILE-SIZE bytes;
+  the program of the mapper chip is a text file of about 100 KB.
+*/
+STAGING-SIZE ::= 128 * 1024
+
 /** The place for one received file, until it is written to the cartridge. */
 interface Staging extends Source:
   capacity -> int
@@ -20,7 +26,7 @@ interface Staging extends Source:
 class MemoryStaging implements Staging:
   bytes_/ByteArray := #[]
   capacity/int
-  constructor --.capacity=MAX-FILE-SIZE:
+  constructor --.capacity=STAGING-SIZE:
   size -> int: return bytes_.size
   reset size/int -> none:
     if size > capacity: throw "OUT_OF_RANGE"
@@ -34,9 +40,9 @@ class FlashStaging implements Staging:
   size_/int := 0
 
   constructor path/string="nes-esp32-tetris/staging":
-    region_ = storage.Region.open --flash path --capacity=MAX-FILE-SIZE
+    region_ = storage.Region.open --flash path --capacity=STAGING-SIZE
 
-  capacity -> int: return MAX-FILE-SIZE
+  capacity -> int: return STAGING-SIZE
   size -> int: return size_
 
   reset size/int -> none:

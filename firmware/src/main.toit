@@ -15,6 +15,7 @@ import log
 import .bench
 import .ble-service
 import .cartridge
+import .jtag
 import .link
 import .manager
 import .pins
@@ -40,6 +41,8 @@ main:
       --staging=FlashStaging
       --directory=Directory FlashRecords
       --loader-writer=BenchWriter bench
+      --logic-writer=JtagLogicWriter
+          GpioJtag --tck=CPLD-TCK --tms=CPLD-TMS --tdi=CPLD-TDI --tdo=CPLD-TDO
   log.info "nes-esp32-tetris: selected slot $manager.directory.selected, console $(bench.console-runs ? "on" : "off")"
   led.set 0
   (BleService manager).run

@@ -27,7 +27,8 @@ Service `6e657300-7465-7472-6973-657370333200`
 
 Slots are 1 to 14. The file is an iNES file (`.nes`): mapper 0 or 1, 16 or 32 KB of program, 8 to
 32 KB of characters. Slot 0 takes the loader (`loader/build/loader.bin`, 65536 bytes, no header) and only works on the
-bench.
+bench. Slot 255 takes the program of the mapper chip (`hardware/cpld/mapper.svf`, about 100 KB); COMMIT
+then programs the chip, which takes about half a minute and stops a running game.
 
 COMMIT, SELECT, ERASE, VERIFY and RESTART stop the running game. They take up to a minute; watch the
 Status characteristic.

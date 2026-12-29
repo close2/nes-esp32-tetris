@@ -43,4 +43,6 @@ one set of bus timings that I chose (see `cycle` in `mapper_tb.v`).
 2. `./svf.sh`: turns `mapper.jed` into `mapper.svf`, the file a JTAG adapter plays, with the tools of
    [whitequark/prjbureau](https://github.com/whitequark/prjbureau), and checks that the result
    converts back to the same fuses. **Never played into a chip.**
-3. Program through J3 (5 V JTAG), for example with openocd's `svf` command. Not done.
+3. Program the chip. The cartridge does that itself: send `mapper.svf` to "slot 255" over Bluetooth
+   and the ESP32 plays it into the chip (`../../firmware/src/jtag.toit`). Or use a 5 V JTAG adapter on
+   J3, for example with openocd's `svf` command. Neither has met a real chip.
