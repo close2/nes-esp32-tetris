@@ -175,6 +175,8 @@ rail. On the bench, 5 V comes from the serial adapter through a diode.
 
 Front-loaders need an answer from a lockout chip. U6 is an ATtiny13A for
 [avrciczz](https://github.com/krikzz/avrciczz) (all regions). Top-loaders do not need it; leave it out.
+The program, a script that writes it, and a test against a model of the console's chip are in
+[lockout/](../lockout). No chip has been programmed.
 
 ## Trust
 

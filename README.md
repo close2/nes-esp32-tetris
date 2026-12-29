@@ -13,6 +13,7 @@ An open-hardware NES cartridge for Tetris tournaments (sized for Dr. Mario as we
 | CPLD mapper logic (Verilog) | Fits the chip with the board's pins (36 of 64 macrocells); source and fitted model pass directed tests and a 1M-cycle replay; **no chip programmed** |
 | NES loader (6502 assembly) | Passes simulation tests; **not yet run on a real or emulated NES** |
 | Phone app (Flutter) | Passes its tests against a model of the cartridge; **not yet connected to a real one** |
+| Lockout chip (front-loaders only) | [avrciczz](https://github.com/krikzz/avrciczz) answers a model of the console's chip for all four regions; **no chip programmed** |
 
 No game is included. You supply your own dump of a cartridge you own.
 
@@ -105,6 +106,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 | [loader/](loader/) | 6502 loader (`loader.s`), build script, Python console/cartridge simulator, and tests |
 | [firmware/](firmware/) | Toit program for the ESP32 and host-side tests |
 | [app/](app/) | The app for Android and iPhone, with tests and a demo mode |
+| [lockout/](lockout/) | Program of the lockout chip for front-loading consoles (third-party, MIT), with a simulated console to test it |
 
 ---
 
@@ -128,4 +130,5 @@ On Arch Linux: `pacman -S iverilog yosys wine avrdude` and, from the AUR, `cc65`
 Copyright 2026 Christian Loitsch
 
 Everything in this repository is licensed under the
-[Apache License, Version 2.0](LICENSE).
+[Apache License, Version 2.0](LICENSE), except the lockout chip's program in
+[lockout/avrciczz/](lockout/avrciczz/), which is by krikzz and under the MIT licence.
