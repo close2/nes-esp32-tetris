@@ -730,7 +730,7 @@ Because nothing has been built yet, confidence in the design currently rests on 
    | Stand-in game (150 random take-overs each) | First try | After retry | Failed |
    |---|---|---|---|
    | Never executes at `$FFD0-$FFF9` | 150 | 0 | 0 |
-   | Spends four-fifths of its time at `$FFD0-$FFF9` | 132 | 18 | 0 |
+   | Spends four-fifths of its time at `$FFD0-$FFF9` | 137 | 13 | 0 |
 
 3. **Trace replay between Python and Verilog (`hardware/cpld/test.sh ../../loader/build/mapper.trace`):**
    When the loader test suite runs with `--trace`, `nes.py` records roughly **one million CPU cycles** of bus inputs alongside every register value of Python's `Mapper`. `mapper_tb.v` then replays that entire million-cycle trace into the real Verilog `mapper.v` and asserts that every observable pin (`slot`, `run`, `sck`, `mosi`, `/CS`, `cpu_d7` link reads, CHR bank outputs, `ciram_a10` mirroring, and `chr_we_n`) matches after every single cycle. Current result: **0 differences**. (Separately, `check_pins.py` verifies that all 31 ports and pin numbers in `mapper.v` match `CPLD_PINS` in `hardware/gen/design.py`.)

@@ -128,7 +128,7 @@ Simulated, 150 take-overs at random moments each:
 | Stand-in game | At the first request | After a retry | Failed |
 |---|---|---|---|
 | never executes at `$FFD0-$FFF9` | 150 | 0 | 0 |
-| spends four fifths of its time there | 132 | 18 | 0 |
+| spends four fifths of its time there | 137 | 13 | 0 |
 
 The simulation works with whole bus accesses, not with the CPU's exact cycles, and the game is a
 stand-in. An emulator run with the real ROMs is still needed.
