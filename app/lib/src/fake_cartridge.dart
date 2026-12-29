@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 
+import 'access.dart';
 import 'nes_file.dart';
 import 'protocol.dart';
 import 'transport.dart';
@@ -28,6 +29,16 @@ class FakeCartridge implements CartridgeTransport {
 
   /// The slot whose content no longer matches its description.
   int? damagedSlot;
+
+  static const defaultCode = 'K7QF-9M2X-P4TD';
+  AccessCode code = AccessCode.parse(defaultCode)!;
+  Uint8List challenge =
+      Uint8List.fromList(List.generate(AccessCode.challengeSize, (i) => i * 11 & 0xff));
+  int _accessCounter = 0;
+
+  /// Everything written to the command characteristic, as somebody who listens
+  /// would see it.
+  final recorded = <Uint8List>[];
 
   final slots = <int, SlotDescription>{};
   int? selected;
@@ -111,17 +122,38 @@ class FakeCartridge implements CartridgeTransport {
       bytes.length <= maxWriteLength ? bytes : bytes.sublist(0, maxWriteLength);
 
   @override
+  Future<Uint8List> readAccess() async => Uint8List.fromList([
+        ...challenge,
+        ...(ByteData(4)..setUint32(0, _accessCounter, Endian.little)).buffer.asUint8List(),
+      ]);
+
+  /// The command in a signed [frame], or null.
+  Uint8List? _open(Uint8List frame) {
+    const header = 1 + 4 + AccessCode.tagSize;
+    if (frame.length <= header || frame[0] != 0) return null;
+    final number = ByteData.sublistView(frame).getUint32(1, Endian.little);
+    if (number <= _accessCounter) return null;
+    final command = frame.sublist(header);
+    if (hex(code.tag(challenge, number, command)) != hex(frame.sublist(5, header))) return null;
+    _accessCounter = number;
+    return command;
+  }
+
+  @override
   Future<void> writeCommand(Uint8List bytes) async {
+    recorded.add(Uint8List.fromList(bytes));
     if (ignoreNextCommand) {
       ignoreNextCommand = false;
       return;
     }
-    if (bytes.length >= 2 && bytes[0] == Op.describe) {
+    if (bytes.length == 2 && bytes[0] == Op.describe) {
       _slotValue = _describe(bytes[1]);
       if (!dropNotifications) _slotUpdates.add(_cut(_slotValue));
       return;
     }
-    final copy = Uint8List.fromList(bytes);
+    final copy = _open(bytes);
+    if (copy == null) throw Exception('ATT error 0x80');
+    if (copy[0] == Op.check) return;
     // Commands run one after the other, after the write has returned.
     _work = _work.then((_) => _execute(copy));
   }

@@ -127,6 +127,9 @@ class _BleTransport implements CartridgeTransport {
   Future<Uint8List> readSlot() => UniversalBle.read(_id, serviceUuid, slotUuid);
 
   @override
+  Future<Uint8List> readAccess() => UniversalBle.read(_id, serviceUuid, accessUuid);
+
+  @override
   Future<void> writeCommand(Uint8List bytes) =>
       UniversalBle.write(_id, serviceUuid, commandUuid, bytes);
 

@@ -31,6 +31,7 @@ void main() {
     fake = FakeCartridge(startCount: startCount);
     cartridge = Cartridge(fake, pollInterval: const Duration(milliseconds: 50));
     await cartridge.open();
+    expect(await cartridge.unlock(fake.code), isTrue);
   }
 
   Future<void> send(int slot, NesFile file, String name) => cartridge.upload(
@@ -72,6 +73,47 @@ void main() {
     expect(slot.prgKb, 32);
     expect(slot.sha256Hex, '0f' * 32);
     expect(slot.name, 'Tetris');
+  });
+
+  test('codes as people type them', () {
+    const code = 'K7QF-9M2X-P4TD';
+    expect(AccessCode.parse(code).toString(), code);
+    expect(AccessCode.parse(' k7qf 9m2xp4td').toString(), code);
+    expect(AccessCode.parse('OIL0-1111-0000').toString(), '0110-1111-0000');
+    expect(AccessCode.parse('K7QF-9M2X-P4T'), isNull);
+    expect(AccessCode.parse('K7QF-9M2X-P4TU'), isNull);
+    expect(AccessCode.parse(''), isNull);
+    // The same numbers are in the test of the firmware (access-test.toit).
+    expect(hex(AccessCode.parse(code)!.tag(List.generate(16, (i) => i), 7, [4, 3])),
+        'eeb52fd201905aa9f4d63577823d378e');
+  });
+
+  test('without the code one can look but not change', () async {
+    await connect();
+    final file = NesFile(makeRom());
+    await send(1, file, 'Good');
+    final recording = List.of(fake.recorded);
+
+    // Another phone.
+    final other = Cartridge(fake, pollInterval: const Duration(milliseconds: 50));
+    await other.open();
+    expect((await other.describe(1))!.name, 'Good');
+    await expectLater(other.erase(1), refuses('This needs the code of the cartridge.'));
+    expect(await other.unlock(AccessCode.parse('K7QF-9M2X-P4TE')!), isFalse);
+    expect(other.unlocked, isFalse);
+
+    // Unsigned commands and recorded ones are refused.
+    final before = fake.commands.length;
+    await expectLater(fake.writeCommand(slotCommand(Op.erase, 1)), throwsException);
+    for (final frame in recording) {
+      if (frame[0] == 0) await expectLater(fake.writeCommand(frame), throwsException);
+    }
+    // The code never appears in what was sent.
+    for (final frame in recording) {
+      expect(String.fromCharCodes(frame), isNot(contains(fake.code.characters)));
+    }
+    expect(fake.commands.length, before);
+    expect(fake.slots[1]!.name, 'Good');
   });
 
   test('files the cartridge cannot run are refused before they are sent', () {
@@ -184,6 +226,7 @@ void main() {
     fake = FakeCartridge();
     cartridge = Cartridge(fake, pollInterval: const Duration(milliseconds: 20));
     await cartridge.open();
+    await cartridge.unlock(fake.code);
     fake.ignoreNextCommand = true;
     // The private timeout is long; this only shows that a lost command does
     // not complete with the result of an earlier one.
@@ -247,6 +290,8 @@ class _OtherVersion implements CartridgeTransport {
   int get maxWriteLength => inner.maxWriteLength;
   @override
   Future<Uint8List> readSlot() => inner.readSlot();
+  @override
+  Future<Uint8List> readAccess() => inner.readAccess();
   @override
   Future<void> writeCommand(Uint8List bytes) => inner.writeCommand(bytes);
   @override

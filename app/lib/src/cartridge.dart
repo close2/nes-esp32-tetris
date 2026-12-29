@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'access.dart';
 import 'protocol.dart';
 import 'transport.dart';
 
@@ -32,7 +33,45 @@ class Cartridge {
   Status? _last;
   Future<void> _queue = Future.value();
 
+  // Set while the code is known to be right.
+  AccessCode? _code;
+  Uint8List _challenge = Uint8List(0);
+  int _counter = 0;
+
   Cartridge(this._transport, {this.pollInterval = const Duration(seconds: 3)});
+
+  /// Whether commands that change the cartridge are possible.
+  bool get unlocked => _code != null;
+
+  /// Tries [code]. Returns whether it is the code of this cartridge.
+  Future<bool> unlock(AccessCode code) => _exclusive(() async {
+        var access = await _readAccess();
+        final counter = access.counter + 1;
+        try {
+          await _transport
+              .writeCommand(code.sign(access.challenge, counter, simpleCommand(Op.check)));
+        } catch (_) {
+          // A wrong code is refused like this, and so is a lost connection. The
+          // next read tells which it was.
+        }
+        access = await _readAccess();
+        if (access.counter != counter) return false;
+        _code = code;
+        _challenge = access.challenge;
+        _counter = counter;
+        return true;
+      });
+
+  Future<({Uint8List challenge, int counter})> _readAccess() async {
+    final bytes = await _transport.readAccess();
+    if (bytes.length != AccessCode.challengeSize + 4) {
+      throw const CartridgeError('The cartridge sent a challenge this app cannot read.');
+    }
+    return (
+      challenge: bytes.sublist(0, AccessCode.challengeSize),
+      counter: ByteData.sublistView(bytes).getUint32(AccessCode.challengeSize, Endian.little),
+    );
+  }
 
   /// Every status the cartridge sends.
   Stream<Status> get status => _status.stream;
@@ -89,6 +128,8 @@ class Cartridge {
 
   /// Sends [command] and waits until the cartridge has done it.
   Future<Status> _run(Uint8List command, {Duration timeout = const Duration(seconds: 90)}) async {
+    final code = _code;
+    if (code == null) throw const CartridgeError('This needs the code of the cartridge.');
     final before = await _read();
     if (before.busy) {
       throw const CartridgeError('The cartridge is busy with another request.');
@@ -105,7 +146,7 @@ class Cartridge {
       }
     });
     try {
-      await _transport.writeCommand(command);
+      await _transport.writeCommand(code.sign(_challenge, ++_counter, command));
       var result = await answer;
       if (result == null) throw const CartridgeError('The cartridge did not answer.');
       if (result.result == CommandResult.failed) {

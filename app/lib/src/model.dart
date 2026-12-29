@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'access.dart';
 import 'cartridge.dart';
 import 'nes_file.dart';
 import 'protocol.dart';
@@ -47,6 +48,14 @@ class CartridgeModel extends ChangeNotifier {
 
   int? get selectedSlot => status?.selectedSlot;
   bool get busy => activity != null;
+  bool get unlocked => cartridge.unlocked;
+
+  /// Tries [code]; returns whether it is right.
+  Future<bool> unlock(AccessCode code) async {
+    final right = await cartridge.unlock(code);
+    _changed();
+    return right;
+  }
 
   void _changed() {
     if (!_disposed) notifyListeners();

@@ -4,6 +4,7 @@
 /// Everything about the cartridge that needs no Bluetooth and no screen.
 library;
 
+export 'src/access.dart';
 export 'src/cartridge.dart';
 export 'src/nes_file.dart';
 export 'src/protocol.dart';

@@ -3,7 +3,7 @@
 
 import 'dart:typed_data';
 
-/// The four characteristics of a connected cartridge.
+/// The five characteristics of a connected cartridge.
 ///
 /// The Bluetooth plugin is behind this, so that everything above it can be
 /// tested without a phone.
@@ -15,6 +15,9 @@ abstract interface class CartridgeTransport {
   /// The notifications of the slot characteristic.
   Stream<Uint8List> get slotUpdates;
   Future<Uint8List> readSlot();
+
+  /// The challenge of this connection and the number of the last command.
+  Future<Uint8List> readAccess();
 
   /// Writes with response.
   Future<void> writeCommand(Uint8List bytes);

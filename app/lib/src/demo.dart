@@ -1,19 +1,21 @@
 // Copyright 2026 Christian Loitsch
 // SPDX-License-Identifier: Apache-2.0
 
+import 'access.dart';
 import 'fake_cartridge.dart';
 import 'scanner.dart';
 import 'transport.dart';
 
 /// A cartridge that only exists in the app, to try the app without one.
 class DemoScanner implements CartridgeScanner {
-  static const cartridge = FoundCartridge(id: 'demo', name: 'NES-Tetris-DEMO');
+  static final cartridge = FoundCartridge(
+      id: 'demo', name: 'NES-Tetris-DEMO', code: AccessCode.parse(FakeCartridge.defaultCode));
 
   /// The cartridge keeps its content while the app runs.
   FakeCartridge? _last;
 
   @override
-  Stream<List<FoundCartridge>> scan() => Stream.value(const [cartridge]);
+  Stream<List<FoundCartridge>> scan() => Stream.value([cartridge]);
 
   @override
   Future<CartridgeTransport> connect(FoundCartridge cartridge) async {

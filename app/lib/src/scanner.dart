@@ -1,6 +1,7 @@
 // Copyright 2026 Christian Loitsch
 // SPDX-License-Identifier: Apache-2.0
 
+import 'access.dart';
 import 'transport.dart';
 
 /// A cartridge that advertises itself.
@@ -14,7 +15,10 @@ class FoundCartridge {
   /// Signal strength in dBm, if known.
   final int? rssi;
 
-  const FoundCartridge({required this.id, required this.name, this.rssi});
+  /// The code, if it is no secret: that of the cartridge for trying the app.
+  final AccessCode? code;
+
+  const FoundCartridge({required this.id, required this.name, this.rssi, this.code});
 }
 
 /// Thrown with a text for the person using the app.

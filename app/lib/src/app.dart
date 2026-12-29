@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'access.dart';
 import 'scan_page.dart';
 import 'scanner.dart';
 
@@ -22,7 +23,8 @@ typedef FilePicker = Future<PickedFile?> Function();
 class Services {
   final CartridgeScanner scanner;
   final FilePicker pickFile;
-  const Services({required this.scanner, required this.pickFile});
+  final CodeStore codes;
+  const Services({required this.scanner, required this.pickFile, required this.codes});
 }
 
 class CartridgeApp extends StatelessWidget {

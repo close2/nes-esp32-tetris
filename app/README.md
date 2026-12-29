@@ -6,6 +6,7 @@ Android and iPhone from the same source; it also runs on a Linux desktop, which 
 - finds cartridges in range and shows what their 14 slots hold, with the SHA-256 of each file
 - sends a `.nes` file to a slot, after checking that the cartridge can run it
 - runs, checks, replaces or erases a slot
+- asks for the code printed on the cartridge before the first change, and remembers it; looking needs no code
 - installs the two things a new cartridge needs: the program of the mapper chip
   (`hardware/cpld/mapper.svf`) and the loader (`loader/build/loader.bin`)
 
@@ -16,6 +17,7 @@ of the first screen opens a cartridge that only exists in the app.
 |---|---|
 | `lib/src/protocol.dart` | the bytes of the [Bluetooth protocol](../docs/ble-protocol.md) |
 | `lib/src/cartridge.dart` | the requests: upload, select, verify, erase |
+| `lib/src/access.dart` | signs commands with the code of the cartridge |
 | `lib/src/nes_file.dart` | checks a `.nes` file, by the same rules as the firmware |
 | `lib/src/ble.dart` | the only file that knows the Bluetooth plugin |
 | `lib/src/model.dart`, `*_page.dart` | the screens |

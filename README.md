@@ -88,7 +88,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 - **Emulate the loader with real ROMs** in an NES emulator that models real CPU/PPU timing, rather than the bus-access stand-in in `loader/sim`.
 - **Verify CHR flash writes through PPU `$2007`** on real hardware, and verify `/ROMSEL` against `M2` timing.
 - **Check mechanical fit:** component heights (ESP32 module and PLCC flash) inside a cartridge shell, and which side of the board faces the label.
-- **Minor hardware/software items:** try the [app](app/) (Android and iPhone) against a real cartridge, and add Bluetooth pairing/PIN (currently open to anyone in range).
+- **Minor hardware/software items:** try the [app](app/) (Android and iPhone) against a real cartridge, and the [access code](docs/ble-protocol.md#the-code) on a real ESP32.
 
 ---
 

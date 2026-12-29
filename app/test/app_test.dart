@@ -56,17 +56,20 @@ Future<void> tapOn(WidgetTester tester, Finder finder) async {
 void main() {
   late TestScanner scanner;
   PickedFile? nextFile;
+  late MemoryCodeStore codes;
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(WidgetTester tester, {bool knowsCode = true}) async {
     scanner = TestScanner();
+    codes = MemoryCodeStore();
+    if (knowsCode) await codes.write('NES-Tetris-1A2B', scanner.fake.code);
     await tester.pumpWidget(CartridgeApp(
-      services: Services(scanner: scanner, pickFile: () async => nextFile),
+      services: Services(scanner: scanner, pickFile: () async => nextFile, codes: codes),
     ));
     await tester.pump();
   }
 
-  Future<void> open(WidgetTester tester) async {
-    await start(tester);
+  Future<void> open(WidgetTester tester, {bool knowsCode = true}) async {
+    await start(tester, knowsCode: knowsCode);
     await tapOn(tester, find.text('NES-Tetris-1A2B'));
     await pumpUntil(tester, find.text('Empty'));
     // The list is longer than the screen; all of it was read.
@@ -102,6 +105,41 @@ void main() {
     await pumpUntil(tester, find.text('Slot 1 is empty.'));
     expect(scanner.fake.slots, isEmpty);
     expect(find.text('Runs'), findsNothing);
+  });
+
+  testWidgets('the code is asked for once and remembered', (tester) async {
+    await open(tester, knowsCode: false);
+    nextFile = PickedFile('One.nes', makeRom());
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+
+    await tapOn(tester, find.text('Empty'));
+    await pumpUntil(tester, find.text('Code of the cartridge'));
+    await tester.enterText(find.byType(TextField), 'too short');
+    await tapOn(tester, find.text('Unlock'));
+    await pumpUntil(tester, find.text('A code has 12 letters and digits.'));
+    await tester.enterText(find.byType(TextField), 'AAAA-BBBB-CCCC');
+    await tapOn(tester, find.text('Unlock'));
+    await pumpUntil(tester, find.text('This is not the code of NES-Tetris-1A2B.'));
+    expect(await codes.read('NES-Tetris-1A2B'), isNull);
+    expect(scanner.fake.commands, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'k7qf 9m2x p4td');
+    await tapOn(tester, find.text('Unlock'));
+    // What was asked for goes on.
+    await pumpUntil(tester, find.text('Slot 1 holds One.'));
+    expect((await codes.read('NES-Tetris-1A2B')).toString(), 'K7QF-9M2X-P4TD');
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
+  });
+
+  testWidgets('without the code nothing is sent', (tester) async {
+    await open(tester, knowsCode: false);
+    nextFile = PickedFile('One.nes', makeRom());
+    await tapOn(tester, find.text('Empty'));
+    await pumpUntil(tester, find.text('Code of the cartridge'));
+    await tapOn(tester, find.text('Cancel'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(scanner.fake.commands, isEmpty);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
   testWidgets('a file that is no game is refused with a reason', (tester) async {
@@ -175,7 +213,7 @@ void main() {
   testWidgets('Bluetooth switched off', (tester) async {
     scanner = TestScanner()..problem = const BluetoothProblem('Bluetooth is switched off.');
     await tester.pumpWidget(CartridgeApp(
-      services: Services(scanner: scanner, pickFile: () async => null),
+      services: Services(scanner: scanner, pickFile: () async => null, codes: MemoryCodeStore()),
     ));
     await tester.pump();
     await tester.pump();

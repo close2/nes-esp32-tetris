@@ -6,6 +6,7 @@ The [Toit](https://toitlang.org) program of the ESP32 on the cartridge.
 |---|---|
 | `src/main.toit` | start-up |
 | `src/ble-service.toit` | Bluetooth service, [protocol](../docs/ble-protocol.md) |
+| `src/access.toit` | the code printed on the cartridge, and commands signed with it |
 | `src/manager.toit` | the requests: receive, commit, select, erase, verify |
 | `src/ines.toit` | reads iNES files and lays them out for a slot |
 | `src/cartridge.toit`, `protocol.toit`, `link.toit` | commands to the loader on the NES, [protocol](../docs/link-protocol.md) |
@@ -40,5 +41,15 @@ toit compile --snapshot -o main.snapshot src/main.toit
 toit tool firmware -e firmware-esp32.envelope container install main main.snapshot
 toit tool firmware -e firmware-esp32.envelope flash --port /dev/ttyUSB0
 ```
+
+At its first start the program makes up the access code of the cartridge and prints it on the serial line, at
+every start:
+
+```
+access code of NES-Tetris-1A2B: K7QF-9M2X-P4TD
+```
+
+Print that on the label of the cartridge and cover it with a seal. The code stays the same when the program
+is updated. Erasing the whole flash of the ESP32 makes a new one.
 
 Not run yet: there is no board.

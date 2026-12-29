@@ -66,6 +66,9 @@ class _ScanPageState extends State<ScanPage> {
       cartridge = Cartridge(transport);
       await cartridge.open();
       if (!mounted) return;
+      final code = found.code ?? await widget.services.codes.read(found.name);
+      if (code != null) await cartridge.unlock(code);
+      if (!mounted) return;
       final model = CartridgeModel(cartridge, found.name);
       lost = await Navigator.of(context).push<String>(MaterialPageRoute(
         settings: const RouteSettings(name: CartridgePage.routeName),

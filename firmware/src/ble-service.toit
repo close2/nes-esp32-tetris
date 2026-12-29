@@ -14,6 +14,7 @@ import io show LITTLE-ENDIAN
 import log
 import monitor
 
+import .access
 import .manager
 import .store
 
@@ -27,7 +28,13 @@ DATA-UUID    ::= "6e657303-7465-7472-6973-657370333200"
 /** Read, notify: the description of the slot last asked for. */
 SLOT-UUID    ::= "6e657304-7465-7472-6973-657370333200"
 
-BLE-PROTOCOL-VERSION ::= 1
+/** Read: the challenge of this connection and the last command number, see $AccessSession. */
+ACCESS-UUID  ::= "6e657305-7465-7472-6973-657370333200"
+
+BLE-PROTOCOL-VERSION ::= 2
+
+/** The answer to a command without a valid signature. */
+ATT-NOT-SIGNED ::= 0x80
 
 /** slot, size (4 bytes, low first), SHA-256 (32 bytes), name (UTF-8). */
 BLE-BEGIN    ::= 1
@@ -42,6 +49,8 @@ BLE-VERIFY   ::= 6
 BLE-RESTART  ::= 7
 /** slot. The answer appears in the slot characteristic. */
 BLE-DESCRIBE ::= 8
+/** Does nothing. With it an app finds out whether it has the right code. */
+BLE-CHECK    ::= 9
 
 RESULT-NONE    ::= 0
 RESULT-RUNNING ::= 1
@@ -121,6 +130,11 @@ Short requests are answered at once. Commands that take long (a commit
 */
 class BleService:
   commands_/Commands
+  records_/Records
+  code_/AccessCode? := null
+  sessions_/List ::= []  // Of Session_.
+  // The connection that sent the last BEGIN; only it may send data.
+  uploader_/ble.Connection? := null
   manager_/Manager
   jobs_/monitor.Channel ::= monitor.Channel 4
   changed_/monitor.Semaphore ::= monitor.Semaphore
@@ -130,7 +144,9 @@ class BleService:
   status_/ble.Characteristic? := null
   slot_/ble.Characteristic? := null
 
-  constructor .manager_:
+  /** The access code of the cartridge is kept in $records. */
+  constructor .manager_ --records/Records:
+    records_ = records
     commands_ = Commands manager_
 
   /** The advertised name: unique per cartridge, from the address of the ESP32. */
@@ -150,15 +166,19 @@ class BleService:
         --on-read=(:: | _ | status-bytes_)
     service.add-characteristic (ble.BleUuid COMMAND-UUID)
         --write
-        --on-write=(:: | _ value/ByteArray | on-command_ value)
+        --validate=(:: | connection/ble.Connection value/ByteArray | check-command_ connection value)
+        --on-write=(:: | connection/ble.Connection value/ByteArray | on-command_ connection value)
     service.add-characteristic (ble.BleUuid DATA-UUID)
         --write
         --write-without-response
-        --on-write=(:: | _ value/ByteArray | on-data_ value)
+        --on-write=(:: | connection/ble.Connection value/ByteArray | on-data_ connection value)
     slot_ = service.add-characteristic (ble.BleUuid SLOT-UUID)
         --read
         --notify
         --value=#[0, 0]
+    service.add-characteristic (ble.BleUuid ACCESS-UUID)
+        --read
+        --on-read=(:: | connection/ble.Connection _ | (session_ connection).to-byte-array)
     name := BleService.name
     peripheral := adapter.peripheral server
         --advertisement=(ble.Advertisement [
@@ -166,6 +186,11 @@ class BleService:
             ble.DataBlock.name name,
           ])
         --name=name
+    // Not earlier: the random numbers need Bluetooth to be on.
+    code_ = AccessCode.load records_
+    // The serial header is inside the cartridge, so who can read this can
+    // also read the label.
+    print "access code of $name: $code_"
     manager_.on-change = :: changed_.up
     task --background:: work_
     task --background:: notify_
@@ -179,22 +204,45 @@ class BleService:
       log.info "bluetooth: $connection.peer connected"
       task --background::
         connection.wait-closed
+        sessions_.filter --in-place: it.connection != connection
+        if uploader_ == connection: uploader_ = null
         connection.close
 
   status-bytes_ -> ByteArray:
     return commands_.status --last-op=last-op_ --result=result_ --count=count_
 
-  on-command_ bytes/ByteArray -> none:
-    if bytes.size >= 2 and bytes[0] == BLE-DESCRIBE:
-      description := commands_.describe bytes[1]
+  session_ connection/ble.Connection -> AccessSession:
+    sessions_.do: | session/Session_ | if session.connection == connection: return session.access
+    session := Session_ connection (AccessSession code_)
+    sessions_.add session
+    return session.access
+
+  /** Anybody may look at the slots; everything else needs the code. */
+  static is-open_ bytes/ByteArray -> bool:
+    return bytes.size == 2 and bytes[0] == BLE-DESCRIBE
+
+  // Refuses a command before it is taken, so that the app learns about it.
+  check-command_ connection/ble.Connection bytes/ByteArray -> none:
+    if is-open_ bytes: return
+    if not (session_ connection).is-valid bytes: throw (ble.AttError ATT-NOT-SIGNED)
+
+  on-command_ connection/ble.Connection frame/ByteArray -> none:
+    if is-open_ frame:
+      description := commands_.describe frame[1]
       slot_.value = description
       catch: slot_.notify description
       return
+    bytes := (session_ connection).open frame
+    if not bytes: return
+    if bytes[0] == BLE-CHECK: return
+    if bytes[0] == BLE-BEGIN: uploader_ = connection
     // A second long command while one runs would only wait; refuse it instead.
-    if not jobs_.try-send bytes.copy:
+    if not jobs_.try-send bytes:
       log.warn "bluetooth: busy, command dropped"
 
-  on-data_ bytes/ByteArray -> none:
+  on-data_ connection/ble.Connection bytes/ByteArray -> none:
+    // The data is not signed: BEGIN is, and it has the SHA-256 of the file.
+    if connection != uploader_: return
     exception := catch --unwind=(: it is not string): commands_.data bytes
     if exception:
       last-op_ = BLE-BEGIN
@@ -222,3 +270,9 @@ class BleService:
       status_.value = bytes
       catch: status_.notify bytes
       sleep --ms=50
+
+/** A connection and what it has proved. */
+class Session_:
+  connection/ble.Connection
+  access/AccessSession
+  constructor .connection .access:

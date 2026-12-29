@@ -36,13 +36,14 @@ main:
       --latch=SR-LATCH
       --enable=PROG-EN
       --m2-sense=M2-SENSE
+  records := FlashRecords
   manager := Manager
       --cartridge=Cartridge link
       --staging=FlashStaging
-      --directory=Directory FlashRecords
+      --directory=Directory records
       --loader-writer=BenchWriter bench
       --logic-writer=JtagLogicWriter
           GpioJtag --tck=CPLD-TCK --tms=CPLD-TMS --tdi=CPLD-TDI --tdo=CPLD-TDO
   log.info "nes-esp32-tetris: selected slot $manager.directory.selected, console $(bench.console-runs ? "on" : "off")"
   led.set 0
-  (BleService manager).run
+  (BleService manager --records=records).run

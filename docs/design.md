@@ -195,4 +195,4 @@ An independent chip that hashes what was written would connect to the same bus.
 | Component height inside a cartridge shell | The ESP32 module and the PLCC chips are tall. Not checked against a shell. |
 | Which side of the board faces the label | Taken from the NESdev pin numbering; check against a real cartridge before ordering. |
 | The [app](../app) with a real cartridge | It has only met a model of the firmware. |
-| Bluetooth pairing | Anybody in range can change the cartridge. |
+| Signed answers | The app proves that it knows the code of the cartridge ([ble-protocol.md](ble-protocol.md#the-code)); the cartridge does not prove anything to the app yet. |

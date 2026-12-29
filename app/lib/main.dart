@@ -6,10 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'src/app.dart';
 import 'src/ble.dart';
+import 'src/secure_code_store.dart';
 
 void main() {
   runApp(CartridgeApp(
-    services: Services(scanner: BleScanner(), pickFile: _pickFile),
+    services: Services(scanner: BleScanner(), pickFile: _pickFile, codes: SecureCodeStore()),
   ));
 }
 

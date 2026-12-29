@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'access.dart';
 import 'app.dart';
 import 'cartridge.dart';
 import 'model.dart';
@@ -68,7 +69,21 @@ class _CartridgePageState extends State<CartridgePage> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
+  /// Asks for the code of the cartridge unless it is known already. Returns
+  /// whether the cartridge can be changed now.
+  Future<bool> _unlock() async {
+    if (model.unlocked) return true;
+    final code = await showDialog<AccessCode>(
+      context: context,
+      builder: (_) => _CodeDialog(model),
+    );
+    if (code == null) return false;
+    await widget.services.codes.write(model.name, code);
+    return mounted;
+  }
+
   Future<void> _sendGame(int slot) async {
+    if (!await _unlock()) return;
     final picked = await widget.services.pickFile();
     if (picked == null || !mounted) return;
     await _try(() async {
@@ -77,12 +92,18 @@ class _CartridgePageState extends State<CartridgePage> {
     }, done: 'Slot $slot holds ${_title(picked.name)}.');
   }
 
+  /// Like [_try], for what needs the code.
+  Future<void> _locked(Future<void> Function() action, {String? done}) async {
+    if (await _unlock()) await _try(action, done: done);
+  }
+
   static String _title(String fileName) {
     final dot = fileName.lastIndexOf('.');
     return dot > 0 ? fileName.substring(0, dot) : fileName;
   }
 
   Future<void> _sendSpecial(int slot) async {
+    if (!await _unlock() || !mounted) return;
     final loader = slot == loaderSlot;
     final go = await showDialog<bool>(
       context: context,
@@ -128,6 +149,7 @@ class _CartridgePageState extends State<CartridgePage> {
   }
 
   Future<void> _erase(SlotDescription slot) async {
+    if (!await _unlock() || !mounted) return;
     final go = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -199,15 +221,14 @@ class _CartridgePageState extends State<CartridgePage> {
                   subtitle: running
                       ? null
                       : const Text('Now, and whenever the console is switched on'),
-                  onTap: () => act(() => running
-                      ? _try(model.restart)
-                      : _try(() => model.select(slot.slot))),
+                  onTap: () => act(() => _locked(
+                      running ? model.restart : () => model.select(slot.slot))),
                 ),
                 ListTile(
                   leading: const Icon(Icons.verified_outlined),
                   title: const Text('Check'),
                   subtitle: const Text('Reads the slot back and compares it with the SHA-256'),
-                  onTap: () => act(() => _try(() => model.verify(slot.slot),
+                  onTap: () => act(() => _locked(() => model.verify(slot.slot),
                       done: 'Slot ${slot.slot} holds exactly this file.')),
                 ),
                 ListTile(
@@ -248,12 +269,18 @@ class _CartridgePageState extends State<CartridgePage> {
             appBar: AppBar(
               title: Text(model.name),
               actions: [
+                if (!model.unlocked)
+                  IconButton(
+                    tooltip: 'Enter the code of the cartridge',
+                    icon: const Icon(Icons.lock_outline),
+                    onPressed: model.busy ? null : _unlock,
+                  ),
                 IconButton(
                   tooltip: 'Start the game again',
                   icon: const Icon(Icons.restart_alt),
                   onPressed: model.busy || model.selectedSlot == null
                       ? null
-                      : () => _try(model.restart),
+                      : () => _locked(model.restart),
                 ),
                 PopupMenuButton<int>(
                   enabled: !model.busy,
@@ -368,6 +395,93 @@ class _SlotTile extends StatelessWidget {
                   side: BorderSide.none,
                 )
               : null,
+    );
+  }
+}
+
+/// Asks for the code printed on the cartridge. Pops with the code once the
+/// cartridge has accepted it.
+class _CodeDialog extends StatefulWidget {
+  final CartridgeModel model;
+  const _CodeDialog(this.model);
+
+  @override
+  State<_CodeDialog> createState() => _CodeDialogState();
+}
+
+class _CodeDialogState extends State<_CodeDialog> {
+  final _text = TextEditingController();
+  String? _error;
+  bool _checking = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_checking) return;
+    final code = AccessCode.parse(_text.text);
+    if (code == null) {
+      setState(() => _error = 'A code has 12 letters and digits.');
+      return;
+    }
+    setState(() {
+      _checking = true;
+      _error = null;
+    });
+    String error;
+    try {
+      if (await widget.model.unlock(code)) {
+        if (mounted) Navigator.pop(context, code);
+        return;
+      }
+      error = 'This is not the code of ${widget.model.name}.';
+    } catch (_) {
+      error = 'The cartridge did not answer.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _error = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Code of the cartridge'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('It is printed on the cartridge, maybe under a sticker. '
+              'This phone remembers it.'),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _text,
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            textCapitalization: TextCapitalization.characters,
+            style: const TextStyle(fontFamily: 'monospace'),
+            decoration: InputDecoration(
+              hintText: 'XXXX-XXXX-XXXX',
+              errorText: _error,
+              errorMaxLines: 3,
+              border: const OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(
+            onPressed: _checking ? null : _submit,
+            child: Text(_checking ? 'Checking…' : 'Unlock')),
+      ],
     );
   }
 }

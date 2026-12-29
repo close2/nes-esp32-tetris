@@ -12,9 +12,10 @@ const statusUuid = '6e657301-7465-7472-6973-657370333200';
 const commandUuid = '6e657302-7465-7472-6973-657370333200';
 const dataUuid = '6e657303-7465-7472-6973-657370333200';
 const slotUuid = '6e657304-7465-7472-6973-657370333200';
+const accessUuid = '6e657305-7465-7472-6973-657370333200';
 
 /// The protocol version this app speaks.
-const protocolVersion = 1;
+const protocolVersion = 2;
 
 /// The number of game slots, numbered from 1.
 const slotCount = 14;
@@ -40,6 +41,9 @@ abstract final class Op {
   static const verify = 6;
   static const restart = 7;
   static const describe = 8;
+
+  /// Does nothing; tells whether the code is right.
+  static const check = 9;
 }
 
 enum CartridgeState { idle, receiving, writing, verifying, unknown }
