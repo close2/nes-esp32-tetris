@@ -102,7 +102,7 @@ class SlotInfo:
 
 /** The descriptions of all slots, and which slot starts with the console. */
 class Directory:
-  static SLOTS ::= 15
+  static SLOTS ::= 14
   records_/Records
 
   constructor .records_:

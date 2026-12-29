@@ -25,8 +25,9 @@ Service `6e657300-7465-7472-6973-657370333200`
 | 7 RESTART | | like the Reset button |
 | 8 DESCRIBE | slot | puts the description into the Slot characteristic |
 
-Slots are 1 to 15. The file is an iNES file (`.nes`): mapper 0 or 1, 16 or 32 KB of program, 8 to
-32 KB of characters. Slot 0 takes the loader (32768 bytes, no header) and only works on the bench.
+Slots are 1 to 14. The file is an iNES file (`.nes`): mapper 0 or 1, 16 or 32 KB of program, 8 to
+32 KB of characters. Slot 0 takes the loader (`loader/build/loader.bin`, 65536 bytes, no header) and only works on the
+bench.
 
 COMMIT, SELECT, ERASE, VERIFY and RESTART stop the running game. They take up to a minute; watch the
 Status characteristic.

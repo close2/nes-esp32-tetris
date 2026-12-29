@@ -1,11 +1,16 @@
 # How the cartridge works
 
-Status: 2026-12-29, board revision A. **Nothing has been built.** The schematic and board pass KiCad's
-checks, the ESP32 program passes its tests on a computer. The mapper logic for the CPLD and the loader
-program for the NES are specified here but not written yet (see "Open work").
+Status: 2026-12-29, board revision A. **Nothing has been built.**
+
+| Part | State |
+|---|---|
+| Schematic and board | pass KiCad's checks (0 errors, 0 unconnected) |
+| ESP32 program (Toit) | compiles; tests pass on a computer |
+| Mapper logic for the CPLD (Verilog) | passes its test bench; **not yet fitted** to the chip |
+| Loader for the NES (6502) | runs in a model of console and cartridge; **not yet on a real or emulated NES** |
 
 This document replaces section 4 of [plan.md](plan.md): the plan had bus switches and an ESP32 that
-programs the flash. The built design has neither.
+programs the flash. The design has neither.
 
 ## The idea: the NES writes its own cartridge
 
@@ -23,7 +28,7 @@ Instead, the console's own CPU does the writing:
       +---- 5 V ---- 1 ohm, 100 uF ---- 3.3 V regulator (U2)
 ```
 
-- Slot 0 of the flash holds the **loader**, a small NES program of our own.
+- Two slots of the flash hold the **loader**, a small NES program of our own ([loader/](../loader)).
 - The ESP32 receives a file over Bluetooth, keeps it in its own flash and checks its SHA-256.
 - The ESP32 raises one line (ATTN). The CPLD then shows slot 0 to the console, which ends the game and
   starts the loader (see "Take-over").
@@ -35,7 +40,7 @@ Instead, the console's own CPU does the writing:
 Advantages: no bus switches, the ESP32 never touches the console's bus, and the ESP32's timing does not
 matter (the NES is the SPI controller and waits as long as it needs to).
 
-Cost: the logic moves into the loader, which is 6502 code, and a new cartridge needs a first loader
+Cost: the logic is in the loader, which is 6502 code, and a new cartridge needs a first loader
 (see "The first loader").
 
 ## Memory
@@ -43,14 +48,21 @@ Cost: the logic moves into the loader, which is 6502 code, and a new cartridge n
 Two SST39SF040 (512 KB, 5 V), 16 slots each. A slot is 32 KB of program (PRG) and 32 KB of characters
 (CHR). The slot number drives address lines A15 to A18 of both chips.
 
-| Slot | Content |
-|---|---|
-| 0 | Loader. Its last PRG sectors hold the font and the record of the selected slot. |
-| 1 to 15 | Images |
+| Flash slot | PRG | CHR |
+|---|---|---|
+| 0 | NOP instructions and 20 bytes that switch to slot 1 | last 4 KB: the record of the selected slot |
+| 1 | the loader | unused |
+| 2 to 15 | images 1 to 14 | images 1 to 14 |
 
+The app and the ESP32 program count the images from 1 to 14.
 A 16 KB program is written twice, as the console would see it mirrored. Unused CHR stays erased.
 
+The record is a list of pairs (slot, start value of the MMC1 control register). Selecting a slot appends
+a pair; the last one counts. After 2048 selections the 4 KB are erased and the list starts again.
+
 ## The mapper in the CPLD (ATF1504AS, 64 macrocells)
+
+Source: [hardware/cpld/mapper.v](../hardware/cpld/mapper.v).
 
 For the game it is the subset of the [MMC1](https://www.nesdev.org/wiki/MMC1) that Tetris and Dr. Mario
 use:
@@ -58,67 +70,97 @@ use:
 - shift register with reset by a write with bit 7 set, and the rule that the second of two writes in
   consecutive CPU cycles is ignored
 - control register: mirroring (all four modes) and the 4 KB / 8 KB CHR mode
-- two CHR bank registers (5 bits are decoded, 3 are used: 32 KB)
+- two CHR bank registers of 3 bits (32 KB)
 - no PRG banking (the program is 32 KB and fixed), no PRG RAM
 
 Added for the cartridge:
 
 | What | How |
 |---|---|
-| Loader mode | Set at power-on and whenever ATTN is high. Slot = 0, flash writes off. |
+| Loader mode | After power-on, and from the moment ATTN rises: slot 0, flash writes off. |
 | Slot register | In loader mode the MMC1 register at `$E000` is: bits 0 to 3 slot, bit 4 flash write enable. |
 | Link, write | In loader mode a write to `$6000-$7FFF`: bit 0 MOSI, bit 1 /CS, bit 7 SCK, bit 2 "run" (leaves loader mode). |
 | Link, read | In loader mode a read of `$6000-$7FFF`: bit 7 is READY while /CS is high, MISO while it is low. |
 | PRG flash | /OE = /ROMSEL low and R/W high. /WE = write enable, /ROMSEL low and R/W low. |
-| CHR flash | /OE = PPU /RD with PPU A13 low. /WE = write enable and PPU /WR. Written through `$2007`. |
+| CHR flash | /WE = write enable and PPU /WR. |
+| Spare line to the ESP32 | high while a game runs |
 
 Outside loader mode none of the additions exist: a game cannot change the slot or write the flash.
 
-Macrocells needed, counted by hand: about 35 of 64. **Not yet fitted with the vendor tool.**
+It uses 26 flip-flops and by my count about 35 of the 64 macrocells. Whether the fitter agrees, and
+whether it accepts the pins the board gives it, is open.
+
+## The loader
+
+Source: [loader/loader.s](../loader/loader.s). About 1.3 KB of code.
+
+- It runs from the console's 2 KB of RAM. It has to: it switches slots and writes the flash, and both
+  take the program flash away from under the CPU.
+- It writes the PRG flash directly, and the CHR flash through the PPU (`$2006`, `$2007`), with the
+  picture off. The CHR flash wants its commands at addresses `$5555` and `$2AAA`; the loader reaches
+  them by switching the mapper's CHR banks.
+- It has no text output. A blue screen means: the loader waits for the ESP32.
+- After power-on it starts the selected slot by itself, without waiting for the ESP32, also if the
+  ESP32 is missing or has no program.
+- Before it starts a game it clears the RAM, except 57 bytes at the bottom of the stack page that do
+  the last step. Tetris and TetrisGYM keep a "was already running" marker in RAM and would otherwise
+  trust the other game's data.
 
 ## Take-over
 
 The card edge has no reset line for the CPU. But the cartridge decides what the CPU reads:
 
-1. ATTN rises. The CPLD switches to slot 0 between two CPU cycles.
-2. Slot 0 consists of NOP instructions that lead to the loader, and all three vectors point at it. So
-   wherever the game was, the CPU reaches the loader within a few instructions, or at the next NMI.
-3. The loader switches NMI, picture and sound off, clears the RAM and copies its work routine to RAM
-   (the flash cannot be read while it is written).
-4. The loader says hello over the link. The ESP32 lowers ATTN and sends commands.
-5. START: the loader sets the slot, the MMC1 control value, sets the "run" bit and jumps through the
-   game's reset vector.
+1. The ESP32 offers the first command and raises ATTN. The CPLD switches to slot 0 between two CPU
+   cycles.
+2. Slot 0 is NOP instructions from `$8000` to `$FFE5`, and all three vectors point at the 20 bytes
+   behind them. So wherever the game was, the CPU arrives there, after at most 36 ms.
+3. Those 20 bytes switch to slot 1, which has the same bytes at the same place, and jump to the loader.
+4. The loader switches NMI, picture and sound off, clears the RAM, copies itself there and answers.
+5. START: the loader sets the slot and the MMC1 control value, sets the "run" bit and jumps through
+   the game's reset vector.
 
-After power-on the same loader reads the selected slot from its own flash sector and starts it, without
-waiting for the ESP32. If the ESP32 wants something first, ATTN is already high.
+The weak point is step 2 if the game is executing its own code at `$FFE6-$FFF9` in that moment: it may
+enter the 20 bytes in the middle and end in the wrong slot. The ESP32 notices that no loader answers
+and asks again, up to three times; the second request finds the CPU somewhere else.
 
-The opcodes in a game that happen to be executed with wrong operands for one instruction during the
-switch are the unproven part: see "Open work".
+Simulated, 150 take-overs at random moments each:
+
+| Stand-in game | At the first request | After a retry | Failed |
+|---|---|---|---|
+| never executes at `$FFD0-$FFF9` | 150 | 0 | 0 |
+| spends four fifths of its time there | 132 | 18 | 0 |
+
+The simulation works with whole bus accesses, not with the CPU's exact cycles, and the game is a
+stand-in. An emulator run with the real ROMs is still needed.
+
+The Reset button does not reach the cartridge: it restarts the running game. Switching the console
+off and on always goes through the loader.
 
 ## The link
 
 See [link-protocol.md](link-protocol.md). Level shifting: CPLD outputs (5 V) reach the ESP32 through
 470 ohm / 1 k dividers; ESP32 outputs (3.3 V) go straight to CPLD inputs, which accept TTL levels.
 
-Speed: one bit costs the NES about 30 CPU cycles, so about 7 KB/s. Writing a 64 KB image takes about
-half a minute including erasing (25 ms per 4 KB sector) and the checksum.
+Speed: one bit costs the NES about 35 CPU cycles, so about 6 KB/s. Writing a 64 KB image takes about
+half a minute including erasing (25 ms per 4 KB sector) and the checksums (1.5 s per chip).
 
 ## The first loader
 
-A new cartridge has no loader, and without a loader the console cannot write one. Options, in the order
-of effort:
+A new cartridge has no loader, and without a loader the console cannot write one. Options:
 
-1. Program U3 in a chip programmer before soldering (PLCC-32 adapter).
+1. Program U3 in a chip programmer before soldering (PLCC-32 adapter) with `loader/build/loader.bin`.
 2. On the bench, with the cartridge **out of the console**: four 74HCT595 shift registers imitate the
    CPU's write cycles. Their outputs are off unless solder jumper JP1 is closed **and** the ESP32
-   drives PROG_EN. The loader file goes to slot 0 over Bluetooth like any image.
-   Leave JP1 open on cartridges that are handed out.
+   drives PROG_EN. The loader file goes to "slot 0" over Bluetooth like any image.
+   Leave JP1 open on cartridges that are handed out. The shift registers cannot read, so whether the
+   loader arrived shows when the cartridge goes into a console.
 
-The loader refuses to erase or write slot 0 over the link, so for now an update of the loader also goes
-through the bench.
+The loader refuses to erase or write its own two slots, so an update of the loader also goes through
+the bench.
 
-The CPLD is programmed through J3 (JTAG, 5 V). The ESP32 is wired to the same pins through 1 k
-resistors, so it could play the programming file itself; that is not written.
+The CPLD is programmed through J3 (JTAG, 5 V), see [hardware/cpld/](../hardware/cpld). The ESP32 is
+wired to the same pins through 1 k resistors, so it could play the programming file itself; that is
+not written.
 
 ## Power
 
@@ -141,10 +183,13 @@ An independent chip that hashes what was written would connect to the same bus.
 
 | What | Why it matters |
 |---|---|
-| CPLD logic (CUPL or Verilog), fitted and simulated | Nothing works without it. The pin assignment on the board is unverified until the fitter accepts it. |
-| Loader for the NES (6502) | Same. |
-| Take-over simulated in an emulator at many random moments | It is the one mechanism that only exists on paper. |
+| Fit `mapper.v` to the ATF1504AS | The pin assignment on the board is unverified until the fitter accepts it. **Do this before ordering boards.** |
+| Run the loader in an NES emulator, with the mapper added to it, and the real ROMs | The model in `loader/sim` is mine; an emulator has the real PPU and CPU timing. |
+| Does a real PPU write the CHR flash through `$2007`? | CHR RAM cartridges are written this way, so the write pulse exists; with flash I have not seen it proven. If not, the board needs a second way to the CHR flash. |
+| Timing of /ROMSEL against M2 | The mapper relies on /ROMSEL still showing the address when M2 falls, as MMC1 replacements do. |
+| READY has no pull-down | With an ESP32 without program the line floats. The loader copes with that in simulation; a resistor is better. |
 | Component height inside a cartridge shell | The ESP32 module and the PLCC chips are tall. Not checked against a shell. |
 | Which side of the board faces the label | Taken from the NESdev pin numbering; check against a real cartridge before ordering. |
 | Android app | The Bluetooth protocol is in [ble-protocol.md](ble-protocol.md). |
 | CPLD programming from the ESP32 | Saves a JTAG adapter. |
+| Bluetooth pairing | Anybody in range can change the cartridge. |

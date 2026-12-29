@@ -21,13 +21,17 @@ class FakeLoader implements Link:
   flash/List ::= [ByteArray 16 * SLOT-SIZE --initial=0xff, ByteArray 16 * SLOT-SIZE --initial=0xff]
   /** Whether the console is switched on. */
   powered/bool := true
-  /** The slot the console runs, or null while the loader has the console. */
+  /** The image slot the console runs, or null while the loader has the console. */
   running/int? := null
   /** The control value of the last start. */
   control/int? := null
+  /** The selected image slot, 0 for none. */
   selected/int := 0
+  selected-raw_/int := 0
   selected-control/int := 0
   attention_/bool := false
+  /** The number of take-overs that go wrong. */
+  deaf/int := 0
   /** Makes the next write to flash fail, like a worn-out chip. */
   fail-next-write/bool := false
   /** Counts the transactions. */
@@ -39,7 +43,9 @@ class FakeLoader implements Link:
 
   attention value/bool -> none:
     attention_ = value
-    if value and powered: running = null
+    if value and powered:
+      if deaf > 0: deaf--
+      else: running = null
 
   exchange command/ByteArray --timeout/Duration -> ByteArray:
     if not powered or running != null: throw DEADLINE-EXCEEDED-ERROR
@@ -49,6 +55,9 @@ class FakeLoader implements Link:
     return report
 
   close -> none:
+
+  // Flash slots 0 and 1 are the loader's; image slot 1 is flash slot 2.
+  user_ flash-slot/int -> int: return flash-slot < 2 ? 0 : flash-slot - 1
 
   execute_ bytes/ByteArray -> none:
     last-data_ = #[]
@@ -65,15 +74,15 @@ class FakeLoader implements Link:
     if command == COMMAND-NOP:
       return
     if command == COMMAND-HELLO:
-      last-data_ = #[VERSION, selected]
+      last-data_ = #[VERSION, selected-raw_]
     else if command == COMMAND-ERASE:
-      if slot == 0:
+      if slot < 2:
         last-status_ = STATUS-REFUSED
         return
       from := slot * SLOT-SIZE + bytes[3] * SECTOR-SIZE
       flash[target].fill --from=from --to=from + SECTOR-SIZE 0xff
     else if command == COMMAND-WRITE:
-      if slot == 0:
+      if slot < 2:
         last-status_ = STATUS-REFUSED
         return
       at := slot * SLOT-SIZE + ((bytes[3] << 8) | bytes[4])
@@ -89,16 +98,18 @@ class FakeLoader implements Link:
       crc := crc16 flash[target] --from=slot * SLOT-SIZE --to=(slot + 1) * SLOT-SIZE
       last-data_ = #[crc >> 8, crc & 0xff]
     else if command == COMMAND-SELECT:
-      selected = bytes[2]
+      selected-raw_ = bytes[2]
+      selected = user_ bytes[2]
       selected-control = bytes[3]
     else if command == COMMAND-START:
-      running = bytes[2]
+      running = user_ bytes[2]
       control = bytes[3]
     else:
       last-status_ = STATUS-UNKNOWN
 
-  /** What the console would read from $slot: 32 KB of program, 32 KB of characters. */
-  slot-content slot/int -> ByteArray:
+  /** What the console would read from image slot $user-slot: 32 KB of program, 32 KB of characters. */
+  slot-content user-slot/int -> ByteArray:
+    slot := user-slot + 1
     return flash[0][slot * SLOT-SIZE..(slot + 1) * SLOT-SIZE] + flash[1][slot * SLOT-SIZE..(slot + 1) * SLOT-SIZE]
 
 /** Builds an iNES file with recognisable content. */

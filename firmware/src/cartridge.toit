@@ -25,7 +25,16 @@ Every method except $take-over needs a loader that waits for commands, which
 */
 class Cartridge:
   static TIMEOUT ::= Duration --s=3
-  static NO-ANSWER ::= "the loader does not answer (console off, or no loader in slot 0)"
+  /** The loader arrives within 0.2 s of a take-over. */
+  static TAKE-OVER-TIMEOUT ::= Duration --s=1
+  static TAKE-OVER-ATTEMPTS ::= 3
+  /** The flash slots the loader occupies itself. */
+  static LOADER-SLOTS ::= 2
+  /** The number of slots for images. */
+  static SLOTS ::= 14
+  /** The loader needs about 1.5 s for the checksum of one chip. */
+  static SUM-TIMEOUT ::= Duration --s=10
+  static NO-ANSWER ::= "the loader does not answer (console off, or no loader on the cartridge)"
 
   link_/Link
   sequence_/int := 0
@@ -37,22 +46,32 @@ class Cartridge:
   /**
   Ends the running game and waits for the loader.
 
+  A take-over can fail if it hits the game in the 20 bytes where slot 0 has
+    code (see loader/loader.s). The next request then finds the CPU elsewhere,
+    so this method tries up to $TAKE-OVER-ATTEMPTS times.
+
   Throws $NO-ANSWER if the loader does not come.
   */
   take-over -> LoaderInfo:
-    pending_ = null
-    link_.attention true
-    try:
-      report := call_ COMMAND-HELLO
-      if report.data.size < 2: throw "the loader sent a short answer"
-      return LoaderInfo --version=report.data[0] --selected-slot=report.data[1]
-    finally:
-      link_.attention false
+    TAKE-OVER-ATTEMPTS.repeat: | attempt |
+      pending_ = null
+      link_.attention true
+      try:
+        last := attempt == TAKE-OVER-ATTEMPTS - 1
+        exception := catch --unwind=(: last or it is not string):
+          post_ COMMAND-HELLO --timeout=TAKE-OVER-TIMEOUT
+          report := flush_
+          if report.data.size < 2: throw "the loader sent a short answer"
+          return LoaderInfo --version=report.data[0] --selected-slot=(user-slot_ report.data[1])
+      finally:
+        link_.attention false
+      sleep --ms=50
+    unreachable
 
   /** Erases the 32 KB of $slot in the program ($TARGET-PRG) or character flash. */
   erase --target/int --slot/int -> none:
     (SLOT-PRG-SIZE / SECTOR-SIZE).repeat: | sector |
-      post_ COMMAND-ERASE --a=(slot-argument --target=target --slot=slot) --b=sector
+      post_ COMMAND-ERASE --a=(slot-argument --target=target --slot=(flash-slot_ slot)) --b=sector
     flush_
 
   /**
@@ -62,7 +81,7 @@ class Cartridge:
     data, and $progress with the number of bytes done.
   */
   write --target/int --slot/int [read-chunk] [progress] -> none:
-    a := slot-argument --target=target --slot=slot
+    a := slot-argument --target=target --slot=(flash-slot_ slot)
     expected := 0xffff
     for from := 0; from < SLOT-PRG-SIZE; from += MAX-PAYLOAD:
       to := min from + MAX-PAYLOAD SLOT-PRG-SIZE
@@ -78,14 +97,16 @@ class Cartridge:
 
   /** The CRC-16 the loader computes over the 32 KB of a slot. */
   checksum --target/int --slot/int -> int:
-    report := call_ COMMAND-SUM --a=(slot-argument --target=target --slot=slot)
+    post_ COMMAND-SUM --a=(slot-argument --target=target --slot=(flash-slot_ slot))
+    // The loader takes the next command only when it is done with this one.
+    report := post_ COMMAND-NOP --timeout=SUM-TIMEOUT
     if report.data.size < 2: throw "the loader sent a short answer"
     return (report.data[0] << 8) | report.data[1]
 
   /** Reads bytes $from to $to of a slot back from the flash. */
   read --target/int --slot/int --from/int --to/int -> ByteArray:
     result := ByteArray to - from
-    a := slot-argument --target=target --slot=slot
+    a := slot-argument --target=target --slot=(flash-slot_ slot)
     for at := from; at < to; at += MAX-PAYLOAD:
       count := min MAX-PAYLOAD to - at
       report := call_ COMMAND-READ --a=a --b=at >> 8 --c=at & 0xff #[count]
@@ -99,7 +120,7 @@ class Cartridge:
   Calls $progress with a number from 0 to 100.
   */
   program image/Image --slot/int [progress] -> none:
-    if not 1 <= slot <= 15: throw "slot $slot does not exist (1 to 15)"
+    if not 1 <= slot <= SLOTS: throw "slot $slot does not exist (1 to $SLOTS)"
     erase --target=TARGET-PRG --slot=slot
     progress.call 5
     erase --target=TARGET-CHR --slot=slot
@@ -134,12 +155,13 @@ class Cartridge:
 
   /**
   Makes $slot the one that starts when the console is switched on.
+  Slot 0 means none: the loader then waits for commands.
 
   The loader keeps the slot and its $control value in a sector of slot 0, so
     the console starts the game without waiting for the ESP32.
   */
   select slot/int --control/int -> none:
-    call_ COMMAND-SELECT --a=slot --b=control
+    call_ COMMAND-SELECT --a=(flash-slot_ slot) --b=control
 
   /**
   Starts the game in $slot: the loader clears the console's memory, sets the
@@ -148,16 +170,23 @@ class Cartridge:
   The loader is gone afterwards, until the next $take-over.
   */
   start slot/int --control/int -> none:
-    post_ COMMAND-START --a=slot --b=control
+    post_ COMMAND-START --a=(flash-slot_ slot) --b=control
     pending_ = null
 
+  // Slots 1 to 14 of the images are slots 2 to 15 of the flash. 0 is "none".
+  static flash-slot_ slot/int -> int:
+    return slot == 0 ? 0 : slot + LOADER-SLOTS - 1
+
+  static user-slot_ slot/int -> int:
+    return slot < LOADER-SLOTS ? 0 : slot - LOADER-SLOTS + 1
+
   // Sends a command. Its report comes with the next transaction.
-  post_ command/int --a/int=0 --b/int=0 --c/int=0 payload/ByteArray=#[] -> Report:
+  post_ command/int --a/int=0 --b/int=0 --c/int=0 --timeout/Duration=TIMEOUT payload/ByteArray=#[] -> Report:
     sequence_ = (sequence_ + 1) & 0xff
     bytes := encode-command command --sequence=sequence_ --a=a --b=b --c=c payload
     received/ByteArray? := null
     exception := catch --unwind=(: it != DEADLINE-EXCEEDED-ERROR):
-      received = link_.exchange bytes --timeout=TIMEOUT
+      received = link_.exchange bytes --timeout=timeout
     if exception: throw NO-ANSWER
     report := Report.decode received
     if not report: throw NO-ANSWER

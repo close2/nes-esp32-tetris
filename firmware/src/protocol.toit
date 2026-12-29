@@ -49,12 +49,14 @@ status-name status/int -> string:
   return "status $status"
 
 /**
-CRC-8 with the polynomial 0x07, most significant bit first, start value 0.
+CRC-8 with the polynomial 0x07, most significant bit first, start value 0xff.
 
-Chosen because eight shifts per byte are cheap on the 6502.
+Chosen because eight shifts per byte are cheap on the 6502. The start value
+  makes a frame of zeros invalid: that is what the loader receives from an
+  ESP32 that is not there.
 */
 crc8 bytes/ByteArray --from/int=0 --to/int=bytes.size -> int:
-  crc := 0
+  crc := 0xff
   for i := from; i < to; i++:
     crc ^= bytes[i]
     8.repeat:

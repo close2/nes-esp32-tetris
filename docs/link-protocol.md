@@ -5,9 +5,12 @@ through the mapper registers at `$6000-$7FFF` (see [design.md](design.md)). The 
 
 ## A transaction
 
-1. The ESP32 has a command, arms its SPI target and raises READY.
+1. The ESP32 has a command, arms its SPI target and raises READY. For a take-over it raises ATTN
+   only now, so that the loader finds the command when it arrives.
 2. The loader sees READY, lowers /CS and clocks 64 bytes: it sends its report and receives the command.
-3. The loader raises /CS and executes the command.
+3. The loader raises /CS, waits until the ESP32 has lowered READY, and executes the command.
+
+The loader clocks only as many bytes as the command and the report have.
 
 The report in a transaction belongs to the command of the transaction **before**. To get the result of
 a command, the ESP32 sends a NOP after it. Commands without a result worth waiting for (WRITE) are sent
@@ -27,7 +30,7 @@ one transaction.
 | 4 | c |
 | 5 | n: number of data bytes, at most 56 |
 | 6 ... | data |
-| 6 + n | CRC-8 (polynomial 0x07, start 0) over bytes 0 to 5 + n |
+| 6 + n | CRC-8 (polynomial 0x07, start 0xFF) over bytes 0 to 5 + n |
 
 | Command | a | b | c | Data | Report data |
 |---|---|---|---|---|---|
@@ -40,8 +43,9 @@ one transaction.
 | 6 SELECT | slot | MMC1 control | | | |
 | 7 START | slot | MMC1 control | | | none: the loader is gone |
 
-Chip 0 is the PRG flash, chip 1 the CHR flash. The CRC-16 is CRC-16/CCITT-FALSE (polynomial 0x1021,
-start 0xFFFF). ERASE and WRITE to slot 0 are refused.
+Chip 0 is the PRG flash, chip 1 the CHR flash. Slots are flash slots: 2 to 15 hold the images, and
+SELECT with slot 0 means that no image is selected. The CRC-16 is CRC-16/CCITT-FALSE (polynomial 0x1021,
+start 0xFFFF). ERASE and WRITE to slots 0 and 1, the loader's own, are refused.
 
 ## Report, NES to ESP32
 
@@ -56,7 +60,11 @@ start 0xFFFF). ERASE and WRITE to slot 0 are refused.
 The report has no checksum of its own. What matters is checked end to end: written data by SUM, read
 data by the SHA-256 of the whole file.
 
-A console that is off sends no clock, so the ESP32's transaction times out after 3 s.
+A console that is off sends no clock, so the ESP32's transaction times out: after 1 s for the first
+command of a take-over (which is then tried again, three times in all), 3 s otherwise, 10 s for SUM.
+
+A command of zeros has a wrong CRC. That is what the loader reads when no ESP32 drives the lines.
 
 The ESP32 side is `firmware/src/protocol.toit` and `cartridge.toit`; `firmware/tests/fake-loader.toit`
-is a model of the loader side.
+is a model of the loader side. The loader itself is `loader/loader.s`, and `loader/sim/driver.py`
+is the ESP32 side again, in Python, for the loader's tests.

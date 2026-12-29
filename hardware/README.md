@@ -19,6 +19,7 @@ State of the checks: schematic 0 errors, netlist equal to `design.py`, board 0 e
 | `nes-esp32-tetris-schematic.pdf` | schematic |
 | `kicad/` | KiCad project |
 | `bom.csv` | bill of materials, with what is not in the inventory |
+| `cpld/` | the logic for the CPLD, see [cpld/README.md](cpld/README.md) |
 
 ## To buy
 
@@ -33,4 +34,4 @@ State of the checks: schematic 0 errors, netlist equal to `design.py`, board 0 e
 ## Before ordering
 
 Read "Open work" in [../docs/design.md](../docs/design.md). In particular the pin assignment of the
-CPLD is not confirmed by its fitter, and the height of the parts is not checked against a shell.
+CPLD is not confirmed by its fitter (`cpld/fit.sh`), and the height of the parts is not checked against a shell.

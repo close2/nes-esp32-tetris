@@ -25,7 +25,8 @@ The program needs the Toit SDK with the pending Bluetooth and SPI target changes
 TOIT=/path/to/toit tests/run.sh
 ```
 
-They run on a computer, against a model of the loader and the flash chips.
+They run on a computer, against a model of the loader and the flash chips. The real loader is tested
+in [../loader](../loader).
 
 ## Installing
 

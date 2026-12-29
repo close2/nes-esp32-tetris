@@ -13,8 +13,8 @@ interface LoaderWriter:
   /** Calls $progress with a number from 0 to 100. */
   write-loader source/Source [progress] -> none
 
-/** The size of a loader file: the 32 KB of program of slot 0. */
-LOADER-SIZE ::= 32 * 1024
+/** The size of a loader file: the program of flash slots 0 and 1, 32 KB each. */
+LOADER-SIZE ::= 64 * 1024
 
 STATE-IDLE        ::= 0
 STATE-RECEIVING   ::= 1
@@ -63,7 +63,7 @@ class Manager:
   $sha256 is the hash the sender computed; $commit compares it.
 
   Slot 0 takes the loader instead of a game: a file of $LOADER-SIZE bytes
-    without a header. That only works on the bench, see $LoaderWriter.
+    without a header (loader/build/loader.bin). That only works on the bench, see $LoaderWriter.
   */
   begin-upload --slot/int --size/int --sha256/ByteArray --name/string -> none:
     run_:
@@ -114,8 +114,11 @@ class Manager:
       image := Image staging_
       set-state_ STATE-PROGRAMMING 0
       // The old description is wrong as soon as the first sector is erased.
+      was-selected := directory.selected == slot
       directory.remove slot
       with-loader_:
+        // The console must not start a half-written slot when it is switched on.
+        if was-selected: cartridge_.select 0 --control=0
         cartridge_.program image --slot=slot: set-state_ STATE-PROGRAMMING it
         directory[slot] = SlotInfo
             --name=upload-name_
@@ -143,8 +146,10 @@ class Manager:
     run_:
       check-slot_ slot
       set-state_ STATE-PROGRAMMING 0
+      was-selected := directory.selected == slot
       directory.remove slot
       with-loader_:
+        if was-selected: cartridge_.select 0 --control=0
         cartridge_.erase --target=0 --slot=slot
         set-state_ STATE-PROGRAMMING 50
         cartridge_.erase --target=1 --slot=slot

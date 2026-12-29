@@ -82,6 +82,10 @@ class BenchBus implements CpuBus:
     put_ M2_ | selected value high low
     put_ ROMSEL-N_ value high low
     rest_ value
+    // A cycle that writes nothing. Like the MMC1, the mapper ignores a write
+    // that directly follows another one.
+    put_ M2_ | ROMSEL-N_ value READ_ 0
+    rest_ value
 
   rest_ value/int -> none:
     put_ ROMSEL-N_ value READ_ 0
@@ -101,13 +105,14 @@ class BenchBus implements CpuBus:
     sense_.close
 
 /**
-Programs slot 0 of the program flash through a $BenchBus.
+Programs slots 0 and 1 of the program flash through a $CpuBus.
 
 The steps are those of the SST39SF040 data sheet. The mapper must be in
   loader mode, which it is after power-on.
 */
 class BenchWriter implements LoaderWriter:
   static SECTOR_ ::= 4096
+  static SLOT_ ::= 32768
   bus_/CpuBus
 
   constructor .bus_:
@@ -117,25 +122,27 @@ class BenchWriter implements LoaderWriter:
     if bus_.console-runs: throw "the cartridge is in a console: take it out first"
     bus_.on
     try:
-      // Slot 0, flash writes allowed.
-      register_ 0x10
-      (LOADER-SIZE / SECTOR_).repeat: | sector |
-        unlock_
-        flash_ 0x5555 0x80
-        unlock_
-        flash_ sector * SECTOR_ 0x30
-        sleep --ms=30  // A sector takes at most 25 ms.
-        progress.call sector + 1
-      for from := 0; from < LOADER-SIZE; from += 256:
-        chunk := source.read --from=from --to=from + 256
-        chunk.size.repeat:
-          value := chunk[it]
-          if value != 0xff:
-            unlock_
-            flash_ 0x5555 0xa0
-            // A byte takes at most 20 microseconds, less than the next cycle.
-            flash_ from + it value
-        progress.call 8 + (from + 256) * 92 / LOADER-SIZE
+      slots := LOADER-SIZE / SLOT_
+      slots.repeat: | slot |
+        // The slot, with flash writes allowed.
+        register_ 0x10 | slot
+        (SLOT_ / SECTOR_).repeat: | sector |
+          unlock_
+          flash_ 0x5555 0x80
+          unlock_
+          flash_ sector * SECTOR_ 0x30
+          sleep --ms=30  // A sector takes at most 25 ms.
+        progress.call (slot * 100 + 8) / slots
+        for from := 0; from < SLOT_; from += 256:
+          chunk := source.read --from=slot * SLOT_ + from --to=slot * SLOT_ + from + 256
+          chunk.size.repeat:
+            value := chunk[it]
+            if value != 0xff:
+              unlock_
+              flash_ 0x5555 0xa0
+              // A byte takes at most 20 microseconds, less than the next cycle.
+              flash_ from + it value
+          progress.call (slot * 100 + 8 + (from + 256) * 92 / SLOT_) / slots
       register_ 0x00
     finally:
       bus_.off

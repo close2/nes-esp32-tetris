@@ -8,7 +8,9 @@ import ..src.protocol
 main:
   // Check values of the two CRCs for the ASCII digits 1 to 9.
   digits := "123456789".to-byte-array
-  expect-equals 0xf4 (crc8 digits)
+  expect-equals 0xfb (crc8 digits)
+  // A frame of zeros is not a command.
+  expect (crc8 (ByteArray 6)) != 0
   expect-equals 0x29b1 (crc16 digits)
   // The CRC-16 can be computed in pieces.
   expect-equals 0x29b1 (crc16 digits[4..] --seed=(crc16 digits[..4]))

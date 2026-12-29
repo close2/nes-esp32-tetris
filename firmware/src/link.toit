@@ -9,10 +9,13 @@ import .protocol
 /** The wires between the ESP32 and the loader on the NES. */
 interface Link:
   /**
-  Raises or lowers the request to take over the console.
+  Asks for the console, or takes the request back.
 
-  While the request is raised, the mapper shows slot 0 to the console, so
-    the running game ends and the loader starts.
+  The request is made when the next command waits ($exchange), so that the
+    loader finds a command when it arrives; without one it would start the
+    game again. The mapper then shows slot 0 to the console, which ends the
+    running game and starts the loader. The request must be taken back
+    before the next one.
   */
   attention value/bool -> none
 
@@ -39,6 +42,7 @@ class SpiLink implements Link:
   target_/spi.Target
   ready_/gpio.Pin
   attention_/gpio.Pin
+  request_/bool := false
 
   /**
   $from-nes is the data line the NES drives, $to-nes the one the ESP32 drives.
@@ -57,7 +61,8 @@ class SpiLink implements Link:
         --dma=false
 
   attention value/bool -> none:
-    attention_.set (value ? 1 : 0)
+    request_ = value
+    if not value: attention_.set 0
 
   exchange command/ByteArray --timeout/Duration -> ByteArray:
     try:
@@ -65,7 +70,9 @@ class SpiLink implements Link:
         return target_.transfer command
             --receive-size=MAX-TRANSACTION
             --fill-byte=0
-            --when-armed=: ready_.set 1
+            --when-armed=:
+              ready_.set 1
+              if request_: attention_.set 1
     finally:
       ready_.set 0
     unreachable

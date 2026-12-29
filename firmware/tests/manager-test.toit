@@ -78,7 +78,7 @@ main:
   expect-bytes-equal (sha256 tetris) (manager.verify 1)
   expect-bytes-equal (sha256 small) (manager.verify 7)
   // A flipped bit in the flash is found.
-  loader.flash[1][1 * 32768 + 5] ^= 0x40
+  loader.flash[1][2 * 32768 + 5] ^= 0x40
   expect-throw "slot 1 does not hold the file it was written from": manager.verify 1
   expect-equals 7 loader.running
 
@@ -110,8 +110,8 @@ main:
   expect-throw "no upload was started": manager.commit
 
   // Slots that do not exist; slot 0 is the loader.
-  expect-throw "slot 0 does not exist (1 to 15)": manager.select 0
-  expect-throw "slot 16 does not exist (1 to 15)": manager.select 16
+  expect-throw "slot 0 does not exist (1 to 14)": manager.select 0
+  expect-throw "slot 15 does not exist (1 to 14)": manager.select 15
   expect-throw "slot 3 is empty": manager.select 3
 
   // The flash refuses a byte: the slot is not described, the old game runs again.
@@ -133,6 +133,7 @@ main:
   manager.erase 7
   expect-null manager.directory[7]
   expect-null manager.directory.selected
+  expect-equals 0 loader.selected
   expect ((loader.slot-content 7).every: it == 0xff)
   expect-null loader.running
   manager.select 1
@@ -145,7 +146,7 @@ main:
   expect-throw "no upload was started": manager.commit
 
   // Slot 0 takes a loader, which does not go through the console.
-  expect-throw "a loader has 32768 bytes, not 100":
+  expect-throw "a loader has 65536 bytes, not 100":
     manager.begin-upload --slot=0 --size=100 --sha256=(ByteArray 32) --name="loader"
   program := ByteArray LOADER-SIZE: it * 7
   before = loader.transactions
@@ -156,6 +157,14 @@ main:
   expect-bytes-equal program writer.written
   expect-equals before loader.transactions
   expect-equals STATE-IDLE manager.state
+
+  // A take-over that goes wrong is tried again.
+  loader.deaf = 2
+  manager.restart
+  expect-equals 1 loader.running
+  loader.deaf = 3
+  expect-throw Cartridge.NO-ANSWER: manager.restart
+  expect-equals 1 loader.running
 
   manager.restart
   expect-equals 1 loader.running

@@ -74,7 +74,7 @@ main:
   program := ByteArray LOADER-SIZE: (it * 31 + (it >> 8)) & 0xff
   program.fill --from=5000 --to=6000 0xff
   // Other slots must stay as they are.
-  bench.flash.fill --from=32768 0x5a
+  bench.flash.fill --from=LOADER-SIZE 0x5a
 
   bench.running = true
   expect-throw "the cartridge is in a console: take it out first":
@@ -86,11 +86,11 @@ main:
   writer.write-loader (BytesSource program): last = it
   expect-equals 100 last
   expect-bytes-equal program bench.flash[..LOADER-SIZE]
-  expect (bench.flash[32768..].every: it == 0x5a)
+  expect (bench.flash[LOADER-SIZE..].every: it == 0x5a)
   // The write enable is taken back, the outputs are off again.
   expect-equals 0 bench.register
   expect-not bench.enabled
   expect-equals 0 bench.writes-while-off
 
-  expect-throw "a loader has 32768 bytes": writer.write-loader (BytesSource (ByteArray 10)): null
+  expect-throw "a loader has 65536 bytes": writer.write-loader (BytesSource (ByteArray 10)): null
   print "ok"
