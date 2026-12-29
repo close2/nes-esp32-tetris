@@ -1,0 +1,8 @@
+__pycache__/
+.packages/
+build/
+*.snapshot
+*.envelope
+*.bin
+# Nintendo's ROMs never go into this repository
+*.nes
