@@ -32,10 +32,10 @@ main:
     piece := ByteArray 4
     LITTLE-ENDIAN.put-uint32 piece 0 at
     commands.data piece + rom[at..min at + 240 rom.size]
-  status := commands.status --last-op=BLE-BEGIN --result=RESULT-OK
-  expect-bytes-equal #[BLE-PROTOCOL-VERSION, STATE-RECEIVING, 100, 0, BLE-BEGIN, RESULT-OK] status[..6]
-  expect-equals rom.size (LITTLE-ENDIAN.uint32 status 6)
-  expect-equals 10 status.size
+  status := commands.status --last-op=BLE-BEGIN --result=RESULT-OK --count=257
+  expect-bytes-equal #[BLE-PROTOCOL-VERSION, STATE-RECEIVING, 100, 0, BLE-BEGIN, RESULT-OK, 1] status[..7]
+  expect-equals rom.size (LITTLE-ENDIAN.uint32 status 7)
+  expect-equals 11 status.size
 
   commands.run #[BLE-COMMIT]
   expect-equals 3 loader.running
@@ -47,9 +47,9 @@ main:
   commands.run #[BLE-VERIFY, 3]
   commands.run #[BLE-RESTART]
   expect-throw "slot 4 is empty": commands.run #[BLE-SELECT, 4]
-  status = commands.status --last-op=BLE-SELECT --result=RESULT-FAILED
+  status = commands.status --last-op=BLE-SELECT --result=RESULT-FAILED --count=2
   expect-equals 3 status[3]
-  expect-equals "slot 4 is empty" status[10..].to-string
+  expect-equals "slot 4 is empty" status[11..].to-string
 
   commands.run #[BLE-ERASE, 3]
   expect-bytes-equal #[3, 0] (commands.describe 3)

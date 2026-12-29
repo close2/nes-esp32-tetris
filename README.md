@@ -12,6 +12,7 @@ An open-hardware NES cartridge for Tetris tournaments (sized for Dr. Mario as we
 | ESP32 firmware (Toit) | Compiles; host tests pass against a model of the loader |
 | CPLD mapper logic (Verilog) | Fits the chip with the board's pins (36 of 64 macrocells); source and fitted model pass directed tests and a 1M-cycle replay; **no chip programmed** |
 | NES loader (6502 assembly) | Passes simulation tests; **not yet run on a real or emulated NES** |
+| Phone app (Flutter) | Passes its tests against a model of the cartridge; **not yet connected to a real one** |
 
 No game is included. You supply your own dump of a cartridge you own.
 
@@ -86,7 +87,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 - **Emulate the loader with real ROMs** in an NES emulator that models real CPU/PPU timing, rather than the bus-access stand-in in `loader/sim`.
 - **Verify CHR flash writes through PPU `$2007`** on real hardware, and verify `/ROMSEL` against `M2` timing.
 - **Check mechanical fit:** component heights (ESP32 module and PLCC flash) inside a cartridge shell, and which side of the board faces the label.
-- **Minor hardware/software items:** write the mobile app (Android and iPhone), and add Bluetooth pairing/PIN (currently open to anyone in range).
+- **Minor hardware/software items:** try the [app](app/) (Android and iPhone) against a real cartridge, and add Bluetooth pairing/PIN (currently open to anyone in range).
 
 ---
 
@@ -103,6 +104,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 | [hardware/cpld/](hardware/cpld/) | Verilog mapper (`mapper.v`), test bench, pin check, and fitter script |
 | [loader/](loader/) | 6502 loader (`loader.s`), build script, Python console/cartridge simulator, and tests |
 | [firmware/](firmware/) | Toit program for the ESP32 and host-side tests |
+| [app/](app/) | The app for Android and iPhone, with tests and a demo mode |
 
 ---
 

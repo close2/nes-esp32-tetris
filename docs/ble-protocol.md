@@ -51,8 +51,13 @@ Status characteristic.
 | 3 | selected slot, 0 for none |
 | 4 | last command |
 | 5 | its result: 0 none, 1 running, 2 ok, 3 failed |
-| 6 to 9 | bytes of the file received |
-| 10 ... | if failed: the reason as text |
+| 6 | number of commands started so far, wraps around after 255 |
+| 7 to 10 | bytes of the file received |
+| 11 ... | if failed: the reason as text |
+
+The count tells whose result bytes 4 and 5 show: read it, send a command, and wait until it has grown
+by one and the result is no longer "running". DESCRIBE does not count, and neither does a command that
+arrives while four others wait: that one is dropped.
 
 ## Slot
 

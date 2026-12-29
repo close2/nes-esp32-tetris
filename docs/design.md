@@ -192,5 +192,5 @@ An independent chip that hashes what was written would connect to the same bus.
 | Timing of /ROMSEL against M2 | The mapper relies on /ROMSEL still showing the address when M2 falls, as MMC1 replacements do. |
 | Component height inside a cartridge shell | The ESP32 module and the PLCC chips are tall. Not checked against a shell. |
 | Which side of the board faces the label | Taken from the NESdev pin numbering; check against a real cartridge before ordering. |
-| Android app | The Bluetooth protocol is in [ble-protocol.md](ble-protocol.md). |
+| The [app](../app) with a real cartridge | It has only met a model of the firmware. |
 | Bluetooth pairing | Anybody in range can change the cartridge. |

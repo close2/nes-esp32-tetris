@@ -83,18 +83,23 @@ class Commands:
 
   /**
   The status bytes: protocol version, state, progress, selected slot (0 for
-    none), last command, its result, received bytes (4, low first), and the
-    error text of a failed command.
+    none), last command, its result, the number of commands started so far
+    (one byte, wraps around), received bytes (4, low first), and the error
+    text of a failed command.
+
+  The count tells an app that the result it sees belongs to the command it
+    sent, and not to an equal one before it.
   */
-  status --last-op/int --result/int -> ByteArray:
-    head := ByteArray 10
+  status --last-op/int --result/int --count/int -> ByteArray:
+    head := ByteArray 11
     head[0] = BLE-PROTOCOL-VERSION
     head[1] = manager_.state
     head[2] = manager_.progress
     head[3] = manager_.directory.selected or 0
     head[4] = last-op
     head[5] = result
-    LITTLE-ENDIAN.put-uint32 head 6 manager_.received
+    head[6] = count & 0xff
+    LITTLE-ENDIAN.put-uint32 head 7 manager_.received
     text := result == RESULT-FAILED and manager_.last-error ? manager_.last-error : ""
     return head + text.to-byte-array
 
@@ -121,6 +126,7 @@ class BleService:
   changed_/monitor.Semaphore ::= monitor.Semaphore
   last-op_/int := 0
   result_/int := RESULT-NONE
+  count_/int := 0
   status_/ble.Characteristic? := null
   slot_/ble.Characteristic? := null
 
@@ -176,7 +182,7 @@ class BleService:
         connection.close
 
   status-bytes_ -> ByteArray:
-    return commands_.status --last-op=last-op_ --result=result_
+    return commands_.status --last-op=last-op_ --result=result_ --count=count_
 
   on-command_ bytes/ByteArray -> none:
     if bytes.size >= 2 and bytes[0] == BLE-DESCRIBE:
@@ -200,6 +206,7 @@ class BleService:
       bytes/ByteArray := jobs_.receive
       last-op_ = bytes.is-empty ? 0 : bytes[0]
       result_ = RESULT-RUNNING
+      count_++
       changed_.up
       exception := catch --trace=(: it is not string): commands_.run bytes
       if exception: log.warn "bluetooth: command $last-op_ failed: $exception"
