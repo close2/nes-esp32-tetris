@@ -265,7 +265,7 @@ Because each macrocell has only **one** flip-flop, counting the total bits of `r
 | `prev_write` | 1 | Remembers if the previous CPU cycle was a write |
 | **Total** | **26 flip-flops** | |
 
-On top of those 26 flip-flops, `mapper.v` has 8 purely combinational outputs (`chr_a12`, `chr_a13`, `chr_a14`, `chr_we_n`, `ciram_a10`, `prg_oe_n`, `prg_we_n`, and tri-state `cpu_d7`), which each need a macrocell of their own: 34 macrocells. The fitter's report (`hardware/cpld/mapper.fit`) says **36 of 64**: two expressions were too wide for one macrocell and got a helper each.
+On top of those 26 flip-flops, `mapper.v` has 9 purely combinational outputs (`chr_a12`, `chr_a13`, `chr_a14`, `chr_we_n`, `ciram_a10`, `prg_oe_n`, `prg_we_n`, `link_cs5`, and tri-state `cpu_d7`), so you would expect 35 macrocells. The fitter's report (`hardware/cpld/mapper.fit`) says **29 of 64**: a macrocell can send its logic to the pin and still use its flip-flop for something else, if that something needs only one AND term. The fitter found six such pairs.
 
 That is why "26 flip-flops" is a concrete engineering budget, not trivia:
 - Skipping PRG banking and capping CHR banks at 3 bits (32 KB instead of MMC1's full 128 KB) keeps the design well under 64 macrocells.
@@ -276,15 +276,15 @@ That is why "26 flip-flops" is a concrete engineering budget, not trivia:
 How does a text file (`mapper.v`) end up inside a plastic 44-pin chip?
 
 ```text
-  mapper.v  ──► [ yosys ] ──► logic equations ──► [ fit1504.exe ] ──► mapper.jed ──► [ SVF + JTAG ] ──► U5 (ATF1504AS)
-                (synthesis)                        (fitting)           (fuse map)      (via header J3)
+  mapper.v  ──► [ yosys ] ──► logic equations ──► [ atf15xx-fitter ] ──► mapper.jed ──► [ SVF + JTAG ] ──► U5 (ATF1504AS)
+                (synthesis)                        (fitting)              (fuse map)      (via header J3)
 ```
 
 1. **Synthesis (`yosys`)**: Translates Verilog into a netlist of Boolean equations and flip-flops — roughly analogous to compiling high-level code into an intermediate representation.
-2. **Fitting (`fit1504.exe`, via `hardware/cpld/fit.sh`)**: The CPLD equivalent of linking + place-and-route. The fitter maps every equation and flip-flop onto specific macrocells and routes signals to the exact physical pins listed in the `//PIN:` comments at the bottom of `mapper.v` (kept in sync with `hardware/gen/design.py` by `check_pins.py`). It outputs a human-readable report (`build/mapper.fit`) and a JEDEC fuse file (`mapper.jed`).
-   - The fitter has accepted this design: 36 of 64 macrocells, 31 of 32 signal pins, every signal on the pin the board gives it. That matters, because a CPLD's internal wiring is limited and a fitter can refuse a pin assignment that looks perfectly reasonable — which is why one fits *before* ordering boards.
-   - The fitter also writes a Verilog model of the chip as it will be programmed (gates, flip-flops and output delays). The test bench runs against that model too, see Section 8.
-3. **JTAG programming** (not done yet): `hardware/cpld/svf.sh` converts `mapper.jed` to an SVF playback file (`mapper.svf`, with the tools of `prjbureau`), which a JTAG adapter shifts into the chip over the 4-wire JTAG bus (`TCK`, `TMS`, `TDI`, `TDO`) on header `J3` (5 V). Inside the ATF1504AS, configuration lives in non-volatile EEPROM cells, so the chip keeps its logic with power off and wakes up ready instantly at power-on. (The board also wires the ESP32 to those JTAG pins through 1 kΩ resistors, and the firmware can play the SVF file itself, so no JTAG adapter is needed: `firmware/src/jtag.toit` is a nice small example of what JTAG is at the level of four pins.)
+2. **Fitting ([`atf15xx-fitter`](https://github.com/close2/atf15xx-fitter), via `hardware/cpld/fit.sh`)**: The CPLD equivalent of linking + place-and-route. The fitter maps every equation and flip-flop onto specific macrocells and routes signals to the exact physical pins listed in the `//PIN:` comments at the bottom of `mapper.v` (kept in sync with `hardware/gen/design.py` by `check_pins.py`). It outputs a human-readable report (`mapper.fit`), a JEDEC fuse file (`mapper.jed`) and the same fuses as steps for a JTAG port (`mapper.svf`).
+   - The fitter has accepted this design: 29 of 64 macrocells, 31 of 32 signal pins, every signal on the pin the board gives it. That matters, because a CPLD's internal wiring is limited and a fitter can refuse a pin assignment that looks perfectly reasonable — which is why one fits *before* ordering boards.
+   - Can you trust a compiler's output? Here you can check it: `hardware/cpld/jed2v.py` reads nothing but the fuse map and turns it back into Verilog. The test bench runs against that too, see Section 8.
+3. **JTAG programming** (not done yet): `mapper.svf` is a playback file, which a JTAG adapter shifts into the chip over the 4-wire JTAG bus (`TCK`, `TMS`, `TDI`, `TDO`) on header `J3` (5 V). Inside the ATF1504AS, configuration lives in non-volatile EEPROM cells, so the chip keeps its logic with power off and wakes up ready instantly at power-on. (The board also wires the ESP32 to those JTAG pins through 1 kΩ resistors, and the firmware can play the SVF file itself, so no JTAG adapter is needed: `firmware/src/jtag.toit` is a nice small example of what JTAG is at the level of four pins.)
 
 ### CPLD vs. Microcontroller vs. FPGA
 
@@ -733,10 +733,10 @@ Because nothing has been built yet, confidence in the design currently rests on 
    | Spends four-fifths of its time at `$FFD0-$FFF9` | 137 | 13 | 0 |
 
 3. **Trace replay between Python and Verilog (`hardware/cpld/test.sh ../../loader/build/mapper.trace`):**
-   When the loader test suite runs with `--trace`, `nes.py` records roughly **one million CPU cycles** of bus inputs alongside every register value of Python's `Mapper`. `mapper_tb.v` then replays that entire million-cycle trace into the real Verilog `mapper.v` and asserts that every observable pin (`slot`, `run`, `sck`, `mosi`, `/CS`, `cpu_d7` link reads, CHR bank outputs, `ciram_a10` mirroring, and `chr_we_n`) matches after every single cycle. Current result: **0 differences**. (Separately, `check_pins.py` verifies that all 31 ports and pin numbers in `mapper.v` match `CPLD_PINS` in `hardware/gen/design.py`.)
+   When the loader test suite runs with `--trace`, `nes.py` records about **850,000 CPU cycles** of bus inputs alongside every register value of Python's `Mapper`. `mapper_tb.v` then replays that entire trace into the real Verilog `mapper.v` and asserts that every observable pin (`slot`, `run`, `sck`, `mosi`, `/CS`, `cpu_d7` link reads, CHR bank outputs, `ciram_a10` mirroring, and `chr_we_n`) matches after every single cycle. Current result: **0 differences**. (Separately, `check_pins.py` verifies that all 31 ports and pin numbers in `mapper.v` match `CPLD_PINS` in `hardware/gen/design.py`.)
 
-4. **The same tests against the fitted chip (`hardware/cpld/test.sh --gate`):**
-   The fitter writes a Verilog model of the chip as programmed: the actual macrocells, with the chip's output delays. The directed tests and the trace replay run against it unchanged, also with 0 differences. This catches what layers 1 to 3 cannot: a synthesis tool or fitter that understood `mapper.v` differently from the simulator. It is still not a timing analysis: the bench uses one typical console timing, not the worst cases.
+4. **The same tests against the fuse map (`hardware/cpld/test.sh --gate mapper.jed`):**
+   `jed2v.py` turns the fuses back into a Verilog model: the actual macrocells, with rough delays. The directed tests and the trace replay run against it unchanged, also with 0 differences. This catches what layers 1 to 3 cannot: a synthesis tool or fitter that understood `mapper.v` differently from the simulator. It has caught one: in the ATF1504AS the fuse that inverts a flip-flop's input also sets the flip-flop's value at power-on. An earlier fuse map, made with Atmel's own fitter, would have woken up in game mode on slot 15 instead of in the loader. The Verilog model that fitter writes does not say how flip-flops start, and the test had simply assumed 0. It is still not a timing analysis: the bench uses one typical console timing, not the worst cases.
 
 ### What simulation does *not* prove
 

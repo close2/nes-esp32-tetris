@@ -6,7 +6,7 @@ Status: 2026-12-29, board revision A. **Nothing has been built.**
 |---|---|
 | Schematic and board | pass KiCad's checks (0 errors, 0 unconnected) |
 | ESP32 program (Toit) | compiles; tests pass on a computer |
-| Mapper logic for the CPLD (Verilog) | fits the chip with the board's pins; source and fitted model pass the test bench; **no chip programmed** |
+| Mapper logic for the CPLD (Verilog) | fits the chip with the board's pins; source and the fuse map read back pass the test bench; **no chip programmed** |
 | Loader for the NES (6502) | runs in a model of console and cartridge; **not yet on a real or emulated NES** |
 
 This document replaces section 4 of [plan.md](plan.md): the plan had bus switches and an ESP32 that
@@ -87,8 +87,8 @@ Added for the cartridge:
 
 Outside loader mode none of the additions exist: a game cannot change the slot or write the flash.
 
-Atmel's fitter places it with every signal on the pin the board gives it: 36 of the 64 macrocells,
-26 flip-flops. See [hardware/cpld/](../hardware/cpld).
+[close2/atf15xx-fitter](https://github.com/close2/atf15xx-fitter) places it with every signal on the
+pin the board gives it: 29 of the 64 macrocells, 26 flip-flops. See [hardware/cpld/](../hardware/cpld).
 
 ## The loader
 

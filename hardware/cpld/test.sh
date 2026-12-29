@@ -1,25 +1,25 @@
 #!/bin/sh
+# Copyright 2026 Christian Loitsch
+# SPDX-License-Identifier: Apache-2.0
+#
 # Tests the mapper.  Needs iverilog.
-#   ./test.sh [--gate] [TRACE]
+#   ./test.sh [--gate FUSES.jed] [TRACE]
 #
 # Without TRACE: the directed tests.  With TRACE: the replay of a trace that
 # ../../loader/test.sh --trace wrote (../../loader/build/mapper.trace).
-# --gate tests the fitter's model of the programmed chip (build/mapper.vo,
-# made by ./fit.sh) in place of mapper.v.
+# --gate tests the chip as the fuse map makes it (see jed2v.py, which needs
+# ATF15XX_FITTER) in place of mapper.v.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build
-SOURCES=mapper.v
-FLAGS=
+SOURCE=mapper.v
 if [ "${1:-}" = --gate ]; then
-    shift
-    # The model needs two repairs before a simulator accepts it.
-    sed -f gate_fix.sed build/mapper.vo > build/mapper_gate.v
-    SOURCES="gate_prims.v build/mapper_gate.v"
-    FLAGS=-DGATE
+    python3 jed2v.py "$2" > build/mapper_gate.v
+    SOURCE=build/mapper_gate.v
+    shift 2
 else
     python3 check_pins.py
 fi
-iverilog -g2012 $FLAGS -o build/mapper_tb.vvp mapper_tb.v $SOURCES
-vvp build/mapper_tb.vvp ${1:++trace=$1} | tee build/mapper_tb.out
-tail -2 build/mapper_tb.out | grep -q '^ok$'
+iverilog -g2012 -o build/mapper_tb.vvp mapper_tb.v $SOURCE
+vvp -n build/mapper_tb.vvp ${1:++trace=$1} | tee build/mapper_tb.out
+grep -q '^ok$' build/mapper_tb.out

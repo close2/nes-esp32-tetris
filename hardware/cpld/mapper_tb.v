@@ -11,8 +11,8 @@
 //      (loader/sim/nes.py) recorded while the real loader ran, and compares
 //      every register after every cycle, as far as the pins show it.
 //
-// With -DGATE the test bench takes the fitter's model of the programmed chip
-// (mapper.vo, with its delays) in place of mapper.v.
+// The module under test is mapper.v or the model that jed2v.py makes from the
+// fuse map; test.sh chooses.
 
 `timescale 1ns/1ps
 
@@ -26,19 +26,7 @@ module mapper_tb;
     wire slot0, slot1, slot2, slot3, prg_oe_n, prg_we_n;
     wire link_sck5, link_mosi5, link_cs5, cpld_aux5;
 
-`ifdef GATE
-    // The fitter's model of the programmed chip.  It names the clock pin in capitals.
-    mapper dut (.M2(m2), .romsel_n(romsel_n), .cpu_rw(cpu_rw), .cpu_a13(cpu_a13),
-        .cpu_a14(cpu_a14), .cpu_d0(cpu_d0), .cpu_d1(cpu_d1), .cpu_d2(cpu_d2), .cpu_d7(cpu_d7),
-        .ppu_wr_n(ppu_wr_n), .ppu_a10(ppu_a10), .ppu_a11(ppu_a11), .ppu_a12(ppu_a12),
-        .chr_a12(chr_a12), .chr_a13(chr_a13), .chr_a14(chr_a14), .chr_we_n(chr_we_n),
-        .ciram_a10(ciram_a10), .slot0(slot0), .slot1(slot1), .slot2(slot2), .slot3(slot3),
-        .prg_oe_n(prg_oe_n), .prg_we_n(prg_we_n), .link_sck5(link_sck5),
-        .link_mosi5(link_mosi5), .link_cs5(link_cs5), .link_miso(link_miso),
-        .link_ready(link_ready), .link_attn(link_attn), .cpld_aux5(cpld_aux5));
-`else
     mapper dut (.*);
-`endif
 
     wire [3:0] slot = {slot3, slot2, slot1, slot0};
     wire [2:0] chr_high = {chr_a14, chr_a13, chr_a12};
@@ -135,6 +123,19 @@ module mapper_tb;
         expect1("/CS at power-on", link_cs5, 1);
         expect1("PRG /WE at power-on", prg_we_n, 1);
         expect1("CHR /WE at power-on", chr_we_n, 1);
+        expect1("SCK at power-on", link_sck5, 0);
+        expect1("MOSI at power-on", link_mosi5, 0);
+        ppu_a10 = 1; ppu_a11 = 1; #30;
+        expect1("mirroring at power-on", ciram_a10, 0);
+        // Five bits without a reset before them: the serial register was empty.
+        // They select 4 KB banks, which shows both bank registers.
+        write(16'h8000, 8'h00); write(16'h8000, 8'h00); write(16'h8000, 8'h00);
+        write(16'h8000, 8'h00); write(16'h8000, 8'h01);
+        ppu_a10 = 0; ppu_a11 = 0; ppu_a12 = 0; #30;
+        expect1("bank 0 at power-on", chr_high, 0);
+        ppu_a12 = 1; #30;
+        expect1("bank 1 at power-on", chr_high, 0);
+        expect1("still in the loader", {cpld_aux5, slot}, 0);
 
         // --- program flash outputs ---------------------------------------------
         cycle(1, 16'h8123, 0);
@@ -254,7 +255,7 @@ module mapper_tb;
     endtask
 
     // Replays the cycles of the Python model, from power-on.  Everything is
-    // checked at the pins, so that the fitter's model of the chip can be
+    // checked at the pins, so that the model of the programmed chip can be
     // tested in the same way as mapper.v.
     reg [2:0] want_low, want_high;
     task replay;

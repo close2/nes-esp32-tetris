@@ -10,7 +10,7 @@ An open-hardware NES cartridge for Tetris tournaments (sized for Dr. Mario as we
 |---|---|
 | Schematic and board | Pass KiCad checks (0 errors, 0 unconnected) |
 | ESP32 firmware (Toit) | Compiles; host tests pass against a model of the loader |
-| CPLD mapper logic (Verilog) | Fits the chip with the board's pins (36 of 64 macrocells); source and fitted model pass directed tests and a 1M-cycle replay; **no chip programmed** |
+| CPLD mapper logic (Verilog) | Fits the chip with the board's pins (29 of 64 macrocells); source and the fuse map read back pass directed tests and a replay of 850,000 cycles; **no chip programmed** |
 | NES loader (6502 assembly) | Passes simulation tests; **not yet run on a real or emulated NES** |
 | Phone app (Flutter) | Passes its tests against a model of the cartridge; **not yet connected to a real one** |
 | Lockout chip (front-loaders only) | [avrciczz](https://github.com/krikzz/avrciczz) answers a model of the console's chip for all four regions; **no chip programmed** |
@@ -61,7 +61,7 @@ On power-on, the loader boots the last selected slot by itself without waiting f
 ## Hardware at a glance
 
 - **Flash (U3, U4):** Two SST39SF040 (512 KB, 5 V parallel flash), giving 16 slots of 32 KB PRG + 32 KB CHR. Slots 0–1 hold the loader and a 4 KB append-only slot selection log (2048 selections per erase); slots 2–15 hold up to 14 game images (numbered 1–14 over Bluetooth).
-- **Mapper (U5):** ATF1504AS-10AU44 5 V CPLD (64 macrocells; the design uses 36, with 26 flip-flops). Implements the MMC1 subset used by Tetris and TetrisGYM, and as far as I know by Dr. Mario (not checked; fixed 32 KB PRG, 4 KB / 8 KB CHR banking, all four mirroring modes, shift-register reset, and consecutive-write ignore), plus loader-mode registers at `$6000-$7FFF` and `$E000`.
+- **Mapper (U5):** ATF1504AS-10AU44 5 V CPLD (64 macrocells; the design uses 29, with 26 flip-flops). Implements the MMC1 subset used by Tetris and TetrisGYM, and as far as I know by Dr. Mario (not checked; fixed 32 KB PRG, 4 KB / 8 KB CHR banking, all four mirroring modes, shift-register reset, and consecutive-write ignore), plus loader-mode registers at `$6000-$7FFF` and `$E000`.
 - **MCU (U1):** ESP32-WROOM-32E (any ESP32-WROOM-32 fits), supplied through a 1 ohm / 100 uF filter and AP2115M-3.3 regulator (U2) to keep radio current spikes off the console's 5 V rail.
 - **Lockout (U6):** Optional ATtiny13A for [avrciczz](https://github.com/krikzz/avrciczz) on front-loaders; leave unpopulated for top-loaders (first target: NTSC top-loader).
 - **First-loader bring-up:** Because a blank cartridge has no loader, the initial loader image is written either in a PLCC-32 programmer before soldering or on the bench (out of the console) using four 74HCT595 shift registers enabled by solder jumper `JP1`.
@@ -118,10 +118,10 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 | ESP32 program | The Toit SDK named in [firmware/README.md](firmware/README.md) |
 | Loader | `cc65`, Python with `py65` |
 | Mapper logic, tests | `iverilog` |
-| Mapper logic, programming file | `yosys`, `wine`, and what [hardware/cpld/README.md](hardware/cpld/README.md) lists |
+| Mapper logic, programming file | `yosys`, `cargo` and [close2/atf15xx-fitter](https://github.com/close2/atf15xx-fitter), see [hardware/cpld/README.md](hardware/cpld/README.md) |
 | Lockout chip | `avrdude` and an AVR programmer |
 
-On Arch Linux: `pacman -S iverilog yosys wine avrdude` and, from the AUR, `cc65` and `python-py65`.
+On Arch Linux: `pacman -S iverilog yosys rust avrdude` and, from the AUR, `cc65` and `python-py65`.
 
 ---
 
