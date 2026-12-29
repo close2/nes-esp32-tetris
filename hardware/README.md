@@ -1,0 +1,36 @@
+# Hardware
+
+Board revision A: 100 mm x 65.5 mm, 2 layers, 1.2 mm thick, ENIG, bevelled card edge.
+
+Everything in `kicad/` is generated. Change `gen/design.py` (parts, nets, positions) or
+`gen/geometry.py` (outline) and run:
+
+```
+./build.sh        # schematic, board (placed, autorouted, checked), bill of materials
+./build.sh sch    # schematic only
+```
+
+It needs KiCad 10. Routing takes a few minutes and replaces any routing done by hand.
+
+State of the checks: schematic 0 errors, netlist equal to `design.py`, board 0 errors and 0 unconnected.
+
+| File | What |
+|---|---|
+| `nes-esp32-tetris-schematic.pdf` | schematic |
+| `kicad/` | KiCad project |
+| `bom.csv` | bill of materials, with what is not in the inventory |
+
+## To buy
+
+| Part | Count | Note |
+|---|---|---|
+| SST39SF040 (PLCC-32) | 2 | 5 V parallel flash |
+| ATF1504AS-10AU44 | 1 | 5 V CPLD |
+| 74HCT595 (SOIC-16) | 4 | must be HCT; only for writing the first loader on the bench |
+| ATtiny13A (SOIC-8) | 1 | lockout chip, front-loaders only |
+| 10 k, 22 k resistors 1206 | 2, 1 | |
+
+## Before ordering
+
+Read "Open work" in [../docs/design.md](../docs/design.md). In particular the pin assignment of the
+CPLD is not confirmed by its fitter, and the height of the parts is not checked against a shell.

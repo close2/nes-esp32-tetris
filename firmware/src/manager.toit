@@ -8,6 +8,14 @@ import .cartridge
 import .ines
 import .store
 
+/** Writes the loader to slot 0 of a cartridge that is not in a console. */
+interface LoaderWriter:
+  /** Calls $progress with a number from 0 to 100. */
+  write-loader source/Source [progress] -> none
+
+/** The size of a loader file: the 32 KB of program of slot 0. */
+LOADER-SIZE ::= 32 * 1024
+
 STATE-IDLE        ::= 0
 STATE-RECEIVING   ::= 1
 STATE-PROGRAMMING ::= 2
@@ -39,9 +47,12 @@ class Manager:
   upload-sha256_/ByteArray := #[]
   received_/int := 0
 
-  constructor --cartridge/Cartridge --staging/Staging --.directory:
+  loader-writer_/LoaderWriter?
+
+  constructor --cartridge/Cartridge --staging/Staging --.directory --loader-writer/LoaderWriter?=null:
     cartridge_ = cartridge
     staging_ = staging
+    loader-writer_ = loader-writer
 
   /** The number of bytes of the current file that have arrived. */
   received -> int: return received_
@@ -50,12 +61,19 @@ class Manager:
   Prepares for a file of $size bytes for $slot.
 
   $sha256 is the hash the sender computed; $commit compares it.
+
+  Slot 0 takes the loader instead of a game: a file of $LOADER-SIZE bytes
+    without a header. That only works on the bench, see $LoaderWriter.
   */
   begin-upload --slot/int --size/int --sha256/ByteArray --name/string -> none:
     run_:
-      check-slot_ slot
-      if not HEADER-SIZE < size <= staging_.capacity:
-        throw "a file of $size bytes does not fit a slot"
+      if slot == 0:
+        if not loader-writer_: throw "this cartridge cannot write its loader"
+        if size != LOADER-SIZE: throw "a loader has $LOADER-SIZE bytes, not $size"
+      else:
+        check-slot_ slot
+        if not HEADER-SIZE < size <= staging_.capacity:
+          throw "a file of $size bytes does not fit a slot"
       if sha256.size != 32: throw "the SHA-256 must have 32 bytes"
       staging_.reset size
       upload-slot_ = slot
@@ -88,8 +106,12 @@ class Manager:
       for from := 0; from < staging_.size; from += 4096:
         hasher.add (staging_.read --from=from --to=(min from + 4096 staging_.size))
       if hasher.get != upload-sha256_: throw "the file was damaged on the way (SHA-256 differs)"
-      image := Image staging_
       slot := upload-slot_
+      if slot == 0:
+        set-state_ STATE-PROGRAMMING 0
+        loader-writer_.write-loader staging_: set-state_ STATE-PROGRAMMING it
+        return
+      image := Image staging_
       set-state_ STATE-PROGRAMMING 0
       // The old description is wrong as soon as the first sector is erased.
       directory.remove slot
@@ -103,6 +125,11 @@ class Manager:
             --chr-size=image.chr-size
             --control=image.control
         if not directory.selected: select-in-loader_ slot
+
+  /** Forgets the file that is being received. */
+  abort -> none:
+    run_:
+      if state == STATE-RECEIVING: set-state_ STATE-IDLE 0
 
   /** Makes $slot the one that runs, now and whenever the console is switched on. */
   select slot/int -> none:
@@ -152,7 +179,7 @@ class Manager:
     if not 1 <= slot <= Directory.SLOTS: throw "slot $slot does not exist (1 to $Directory.SLOTS)"
 
   select-in-loader_ slot/int -> none:
-    cartridge_.select slot
+    cartridge_.select slot --control=directory[slot].control
     directory.selected = slot
 
   // Runs the block while the loader has the console, then starts the game.

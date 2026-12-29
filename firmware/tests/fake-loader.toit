@@ -26,6 +26,7 @@ class FakeLoader implements Link:
   /** The control value of the last start. */
   control/int? := null
   selected/int := 0
+  selected-control/int := 0
   attention_/bool := false
   /** Makes the next write to flash fail, like a worn-out chip. */
   fail-next-write/bool := false
@@ -89,6 +90,7 @@ class FakeLoader implements Link:
       last-data_ = #[crc >> 8, crc & 0xff]
     else if command == COMMAND-SELECT:
       selected = bytes[2]
+      selected-control = bytes[3]
     else if command == COMMAND-START:
       running = bytes[2]
       control = bytes[3]

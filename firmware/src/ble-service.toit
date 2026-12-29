@@ -1,0 +1,217 @@
+// Copyright 2026 Christian Loitsch
+// SPDX-License-Identifier: Apache-2.0
+
+/**
+The Bluetooth side: a GATT service an app uses to send images and to choose
+  the slot that runs.
+
+See docs/ble-protocol.md for the bytes.
+*/
+
+import ble.v2 as ble
+import esp32
+import io show LITTLE-ENDIAN
+import log
+import monitor
+
+import .manager
+import .store
+
+SERVICE-UUID ::= "6e657300-7465-7472-6973-657370333200"
+/** Read, notify: what the cartridge does right now, and how the last command ended. */
+STATUS-UUID  ::= "6e657301-7465-7472-6973-657370333200"
+/** Write: a command, see the `COMMAND-` constants. */
+COMMAND-UUID ::= "6e657302-7465-7472-6973-657370333200"
+/** Write: a piece of the file, a 4-byte offset (low byte first) and the bytes. */
+DATA-UUID    ::= "6e657303-7465-7472-6973-657370333200"
+/** Read, notify: the description of the slot last asked for. */
+SLOT-UUID    ::= "6e657304-7465-7472-6973-657370333200"
+
+BLE-PROTOCOL-VERSION ::= 1
+
+/** slot, size (4 bytes, low first), SHA-256 (32 bytes), name (UTF-8). */
+BLE-BEGIN    ::= 1
+BLE-COMMIT   ::= 2
+BLE-ABORT    ::= 3
+/** slot. */
+BLE-SELECT   ::= 4
+/** slot. */
+BLE-ERASE    ::= 5
+/** slot. */
+BLE-VERIFY   ::= 6
+BLE-RESTART  ::= 7
+/** slot. The answer appears in the slot characteristic. */
+BLE-DESCRIBE ::= 8
+
+RESULT-NONE    ::= 0
+RESULT-RUNNING ::= 1
+RESULT-OK      ::= 2
+RESULT-FAILED  ::= 3
+
+/** Turns the bytes of a command into a call of the manager. */
+class Commands:
+  manager_/Manager
+
+  constructor .manager_:
+
+  /** Runs the command in $bytes. Throws a string if it fails. */
+  run bytes/ByteArray -> none:
+    if bytes.is-empty: throw "empty command"
+    op := bytes[0]
+    if op == BLE-BEGIN:
+      if bytes.size < 38: throw "short command"
+      manager_.begin-upload
+          --slot=bytes[1]
+          --size=LITTLE-ENDIAN.uint32 bytes 2
+          --sha256=bytes[6..38].copy
+          --name=bytes[38..].to-string-non-throwing
+    else if op == BLE-COMMIT: manager_.commit
+    else if op == BLE-ABORT: manager_.abort
+    else if op == BLE-RESTART: manager_.restart
+    else if op == BLE-SELECT or op == BLE-ERASE or op == BLE-VERIFY:
+      if bytes.size < 2: throw "short command"
+      if op == BLE-SELECT: manager_.select bytes[1]
+      else if op == BLE-ERASE: manager_.erase bytes[1]
+      else: manager_.verify bytes[1]
+    else:
+      throw "unknown command $op"
+
+  /** A piece of the file. */
+  data bytes/ByteArray -> none:
+    if bytes.size < 5: throw "short data"
+    manager_.receive --offset=(LITTLE-ENDIAN.uint32 bytes 0) bytes[4..]
+
+  /**
+  The status bytes: protocol version, state, progress, selected slot (0 for
+    none), last command, its result, received bytes (4, low first), and the
+    error text of a failed command.
+  */
+  status --last-op/int --result/int -> ByteArray:
+    head := ByteArray 10
+    head[0] = BLE-PROTOCOL-VERSION
+    head[1] = manager_.state
+    head[2] = manager_.progress
+    head[3] = manager_.directory.selected or 0
+    head[4] = last-op
+    head[5] = result
+    LITTLE-ENDIAN.put-uint32 head 6 manager_.received
+    text := result == RESULT-FAILED and manager_.last-error ? manager_.last-error : ""
+    return head + text.to-byte-array
+
+  /**
+  The description of $slot: slot, 1 if it holds an image, control value,
+    program and character size in KB, SHA-256 of the file, name.
+  */
+  describe slot/int -> ByteArray:
+    info/SlotInfo? := 1 <= slot <= Directory.SLOTS ? manager_.directory[slot] : null
+    if not info: return #[slot, 0]
+    return #[slot, 1, info.control, info.prg-size / 1024, info.chr-size / 1024] + info.sha256 + info.name.to-byte-array
+
+/**
+The GATT server.
+
+Short requests are answered at once. Commands that take long (a commit
+  writes the flash for about a minute) run in a task of their own, and the
+  status characteristic tells how far they are.
+*/
+class BleService:
+  commands_/Commands
+  manager_/Manager
+  jobs_/monitor.Channel ::= monitor.Channel 4
+  changed_/monitor.Semaphore ::= monitor.Semaphore
+  last-op_/int := 0
+  result_/int := RESULT-NONE
+  status_/ble.Characteristic? := null
+  slot_/ble.Characteristic? := null
+
+  constructor .manager_:
+    commands_ = Commands manager_
+
+  /** The advertised name: unique per cartridge, from the address of the ESP32. */
+  static name -> string:
+    mac := esp32.mac-address
+    return "NES-Tetris-$(%02X mac[4])$(%02X mac[5])"
+
+  /** Serves centrals. Does not return. */
+  run -> none:
+    adapter := ble.Adapter
+    server := ble.GattServer
+    service := server.add-service (ble.BleUuid SERVICE-UUID)
+    status_ = service.add-characteristic (ble.BleUuid STATUS-UUID)
+        --read
+        --notify
+        --value=status-bytes_
+        --on-read=(:: | _ | status-bytes_)
+    service.add-characteristic (ble.BleUuid COMMAND-UUID)
+        --write
+        --on-write=(:: | _ value/ByteArray | on-command_ value)
+    service.add-characteristic (ble.BleUuid DATA-UUID)
+        --write
+        --write-without-response
+        --on-write=(:: | _ value/ByteArray | on-data_ value)
+    slot_ = service.add-characteristic (ble.BleUuid SLOT-UUID)
+        --read
+        --notify
+        --value=#[0, 0]
+    name := BleService.name
+    peripheral := adapter.peripheral server
+        --advertisement=(ble.Advertisement [
+            ble.DataBlock.flags --general-discovery,
+            ble.DataBlock.name name,
+          ])
+        --name=name
+    manager_.on-change = :: changed_.up
+    task --background:: work_
+    task --background:: notify_
+    log.info "bluetooth: advertising as $name"
+    while true:
+      connection/ble.Connection? := null
+      error := catch --trace: connection = peripheral.accept
+      if error:
+        sleep --ms=1000
+        continue
+      log.info "bluetooth: $connection.peer connected"
+      task --background::
+        connection.wait-closed
+        connection.close
+
+  status-bytes_ -> ByteArray:
+    return commands_.status --last-op=last-op_ --result=result_
+
+  on-command_ bytes/ByteArray -> none:
+    if bytes.size >= 2 and bytes[0] == BLE-DESCRIBE:
+      description := commands_.describe bytes[1]
+      slot_.value = description
+      catch: slot_.notify description
+      return
+    // A second long command while one runs would only wait; refuse it instead.
+    if not jobs_.try-send bytes.copy:
+      log.warn "bluetooth: busy, command dropped"
+
+  on-data_ bytes/ByteArray -> none:
+    exception := catch --unwind=(: it is not string): commands_.data bytes
+    if exception:
+      last-op_ = BLE-BEGIN
+      result_ = RESULT-FAILED
+      changed_.up
+
+  work_ -> none:
+    while true:
+      bytes/ByteArray := jobs_.receive
+      last-op_ = bytes.is-empty ? 0 : bytes[0]
+      result_ = RESULT-RUNNING
+      changed_.up
+      exception := catch --trace=(: it is not string): commands_.run bytes
+      if exception: log.warn "bluetooth: command $last-op_ failed: $exception"
+      result_ = exception ? RESULT-FAILED : RESULT-OK
+      changed_.up
+
+  notify_ -> none:
+    while true:
+      changed_.down
+      // Many changes in a row need one notification.
+      while changed_.count > 0: changed_.down
+      bytes := status-bytes_
+      status_.value = bytes
+      catch: status_.notify bytes
+      sleep --ms=50

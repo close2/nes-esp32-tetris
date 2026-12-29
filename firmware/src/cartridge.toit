@@ -132,9 +132,14 @@ class Cartridge:
         progress.call done * 100 / total
     return hasher.get
 
-  /** Makes $slot the one that starts when the console is switched on. */
-  select slot/int -> none:
-    call_ COMMAND-SELECT --a=slot
+  /**
+  Makes $slot the one that starts when the console is switched on.
+
+  The loader keeps the slot and its $control value in a sector of slot 0, so
+    the console starts the game without waiting for the ESP32.
+  */
+  select slot/int --control/int -> none:
+    call_ COMMAND-SELECT --a=slot --b=control
 
   /**
   Starts the game in $slot: the loader clears the console's memory, sets the

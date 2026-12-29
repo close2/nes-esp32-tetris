@@ -36,6 +36,10 @@ Checked in the [Tetris disassembly](https://github.com/CelestialAmber/TetrisNESD
 
 ## 4. Architecture
 
+> **Superseded.** The design that was built has no bus switches: the NES writes the flash itself,
+> run by the loader. See [design.md](design.md). This section and 5.1 are kept as the record of the
+> first idea.
+
 ```
  NES edge --- address/data --- [bus switches] --- PRG flash + CHR flash (5 V)
     |                                                  ^

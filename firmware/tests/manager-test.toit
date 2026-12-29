@@ -19,14 +19,22 @@ expected-slot rom/ByteArray -> ByteArray:
   image := Image (BytesSource rom)
   return (image.prg --from=0 --to=32768) + (image.chr --from=0 --to=32768)
 
+class FakeWriter implements LoaderWriter:
+  written/ByteArray? := null
+  write-loader source/Source [progress] -> none:
+    written = source.read --from=0 --to=source.size
+    progress.call 100
+
 main:
   loader := FakeLoader
   loader.running = 0   // A game is running when we start.
   records := MemoryRecords
+  writer := FakeWriter
   manager := Manager
       --cartridge=Cartridge loader
       --staging=MemoryStaging
       --directory=Directory records
+      --loader-writer=writer
   changes := 0
   manager.on-change = :: changes++
 
@@ -47,6 +55,7 @@ main:
   expect-equals 1 loader.selected
   expect-equals 1 loader.running
   expect-equals 0x10 loader.control
+  expect-equals 0x10 loader.selected-control
 
   // Second image, without a mapper and with a 16 KB program.
   small := make-rom --prg-units=1 --chr-units=1 --mapper=0 --seed=2
@@ -101,8 +110,7 @@ main:
   expect-throw "no upload was started": manager.commit
 
   // Slots that do not exist; slot 0 is the loader.
-  expect-throw "slot 0 does not exist (1 to 15)":
-    manager.begin-upload --slot=0 --size=100 --sha256=(ByteArray 32) --name="x"
+  expect-throw "slot 0 does not exist (1 to 15)": manager.select 0
   expect-throw "slot 16 does not exist (1 to 15)": manager.select 16
   expect-throw "slot 3 is empty": manager.select 3
 
@@ -129,6 +137,25 @@ main:
   expect-null loader.running
   manager.select 1
   expect-equals 1 loader.running
+
+  // An upload can be given up.
+  manager.begin-upload --slot=2 --size=tetris.size --sha256=(sha256 tetris) --name="x"
+  manager.abort
+  expect-equals STATE-IDLE manager.state
+  expect-throw "no upload was started": manager.commit
+
+  // Slot 0 takes a loader, which does not go through the console.
+  expect-throw "a loader has 32768 bytes, not 100":
+    manager.begin-upload --slot=0 --size=100 --sha256=(ByteArray 32) --name="loader"
+  program := ByteArray LOADER-SIZE: it * 7
+  before = loader.transactions
+  manager.begin-upload --slot=0 --size=program.size --sha256=(sha256 program) --name="loader"
+  for at := 0; at < program.size; at += 500:
+    manager.receive --offset=at program[at..min at + 500 program.size]
+  manager.commit
+  expect-bytes-equal program writer.written
+  expect-equals before loader.transactions
+  expect-equals STATE-IDLE manager.state
 
   manager.restart
   expect-equals 1 loader.running
