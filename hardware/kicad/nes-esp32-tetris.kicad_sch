@@ -11403,7 +11403,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "10k"
 			(at 429.02 201.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11412,7 +11412,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 426.72 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11430,7 +11430,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Keeps the JTAG clock quiet when nothing drives it"
+		(property "Description" "Keeps the JTAG clock quiet when nothing drives it. Ten times the series resistor from the ESP32, so that its 3.3 V still arrive as 3.0 V"
 			(at 426.72 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11439,7 +11439,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CRG0603F1K0"
+		(property "MPN" ""
 			(at 426.72 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11448,7 +11448,7 @@
 				(hide yes)
 			)
 		)
-		(property "Source" "inventory"
+		(property "Source" "common value"
 			(at 426.72 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)

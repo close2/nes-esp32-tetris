@@ -225,8 +225,9 @@ add("U5", "ATF1504AS-10AU44", "CPLD_Microchip:ATF1504AS-xAx44", FP_TQFP44,
     note="5 V CPLD, 64 macrocells. Programmed through J3. Pin 44 is free.")
 for _i, _pos in enumerate([(-6.8, 26.6), (10.8, 26.6), (-6.8, 11.4), (10.8, 11.4)]):
     C("100n", "+5V", "GND", _pos, 0, (KX + (28 + 6 * _i) * M, KY - 14 * M))
-R("1k", "JTAG_TCK", "GND", (13.4, 16.0), 90, (KX + 28 * M, KY + 12 * M), 0,
-  note="Keeps the JTAG clock quiet when nothing drives it")
+R("10k", "JTAG_TCK", "GND", (13.4, 16.0), 90, (KX + 28 * M, KY + 12 * M), 0, big=True,
+  note="Keeps the JTAG clock quiet when nothing drives it. Ten times the series "
+       "resistor from the ESP32, so that its 3.3 V still arrive as 3.0 V")
 R("1k", "LINK_ATTN", "GND", (13.4, 21.0), 90, (KX + 34 * M, KY + 12 * M), 0,
   note="No take-over request while the ESP32 starts")
 
