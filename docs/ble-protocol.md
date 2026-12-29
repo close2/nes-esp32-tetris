@@ -22,7 +22,7 @@ Service `6e657300-7465-7472-6973-657370333200`
 | 4 SELECT | slot | starts the slot, now and at every power-on |
 | 5 ERASE | slot | |
 | 6 VERIFY | slot | reads the slot back and compares the SHA-256 |
-| 7 RESTART | | like the Reset button |
+| 7 RESTART | | starts the selected slot again, through the loader (which clears the console's memory) |
 | 8 DESCRIBE | slot | puts the description into the Slot characteristic |
 
 Slots are 1 to 14. The file is an iNES file (`.nes`): mapper 0 or 1, 16 or 32 KB of program, 8 to

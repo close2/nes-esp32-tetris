@@ -7,7 +7,8 @@ through the mapper registers at `$6000-$7FFF` (see [design.md](design.md)). The 
 
 1. The ESP32 has a command, arms its SPI target and raises READY. For a take-over it raises ATTN
    only now, so that the loader finds the command when it arrives.
-2. The loader sees READY, lowers /CS and clocks 64 bytes: it sends its report and receives the command.
+2. The loader sees READY, lowers /CS and clocks up to 64 bytes: it sends its report and receives the
+   command.
 3. The loader raises /CS, waits until the ESP32 has lowered READY, and executes the command.
 
 The loader clocks only as many bytes as the command and the report have.

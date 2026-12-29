@@ -36,7 +36,8 @@ Checked in the [Tetris disassembly](https://github.com/CelestialAmber/TetrisNESD
 
 ## 4. Architecture
 
-> **Superseded.** The design that was built has no bus switches: the NES writes the flash itself,
+> **Superseded.** The design that followed has no bus switches and a linear regulator instead of a
+> buck converter: the NES writes the flash itself,
 > run by the loader. See [design.md](design.md). This section and 5.1 are kept as the record of the
 > first idea.
 
@@ -102,14 +103,18 @@ currents and possibly damage. Bus switches (a few standard chips, about 45 signa
 during programming. They must default to "connected" when the ESP32 is off or booting.
 
 ### 5.2 Software restart (4.2) is unproven
-If it fails, the product still works with the Reset button.
+If it fails, the product still works by switching the console off and on: that always goes through the
+loader. (The Reset button does not: the cartridge cannot see it, so it restarts the same game.)
 
 ### 5.3 Power and interference
 - The ESP32-S3 module peaks at 355 mA at 3.3 V on Wi-Fi, and 187 mA on BLE at 0 dBm (datasheet).
+  The board has an ESP32-WROOM-32E, the module in the inventory; I took these figures as the estimate
+  for it too and have not looked up its own.
 - An informal [NESdev estimate](https://nesdev.nes.science/f9/t15841.xhtml) leaves about 600 mA at 5 V for a cartridge.
 - Filtering covers noise conducted through the 5 V line. It does not cover radio energy picked up
   directly by the video circuit. Layout and low transmit power help with that.
 - Simplest cure: **radio off while a game runs.** Enable it for a short window after power-on or by a button.
+  Not implemented: the firmware advertises all the time.
 - USB power must never feed back into the console.
 
 ### 5.4 Trust
