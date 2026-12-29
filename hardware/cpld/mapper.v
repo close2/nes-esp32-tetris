@@ -3,7 +3,7 @@
 //
 // The mapper of the cartridge, for the ATF1504AS (U5).
 //
-// For a game it is the part of Nintendo's MMC1 that Tetris and Dr. Mario use:
+// For a game it is the part of Nintendo's MMC1 that Tetris uses (Dr. Mario too, unchecked):
 // the serial register, screen mirroring and two character banks.  For the
 // loader it adds the slot register, the flash write enable and the link to
 // the ESP32.  docs/design.md has the description.

@@ -64,8 +64,8 @@ a pair; the last one counts. After 2048 selections the 4 KB are erased and the l
 
 Source: [hardware/cpld/mapper.v](../hardware/cpld/mapper.v).
 
-For the game it is the subset of the [MMC1](https://www.nesdev.org/wiki/MMC1) that Tetris and Dr. Mario
-use:
+For the game it is the subset of the [MMC1](https://www.nesdev.org/wiki/MMC1) that Tetris uses
+(and, as far as I know, Dr. Mario; not checked against that game):
 
 - shift register with reset by a write with bit 7 set, and the rule that the second of two writes in
   consecutive CPU cycles is ignored
@@ -113,7 +113,7 @@ The card edge has no reset line for the CPU. But the cartridge decides what the 
 1. The ESP32 offers the first command and raises ATTN. The CPLD switches to slot 0 between two CPU
    cycles.
 2. Slot 0 is NOP instructions from `$8000` to `$FFE5`, and all three vectors point at the 20 bytes
-   behind them. So wherever the game was, the CPU arrives there, after at most 36 ms.
+   behind them. So wherever the game was, the CPU arrives there, after at most 37 ms.
 3. Those 20 bytes switch to slot 1, which has the same bytes at the same place, and jump to the loader.
 4. The loader switches NMI, picture and sound off, clears the RAM, copies itself there and answers.
 5. START: the loader sets the slot and the MMC1 control value, sets the "run" bit and jumps through
@@ -138,8 +138,8 @@ off and on always goes through the loader.
 
 ## The link
 
-See [link-protocol.md](link-protocol.md). Level shifting: CPLD outputs (5 V) reach the ESP32 through
-470 ohm / 1 k dividers; ESP32 outputs (3.3 V) go straight to CPLD inputs, which accept TTL levels.
+See [link-protocol.md](link-protocol.md). Level shifting: the five CPLD outputs (5 V: SPI clock, data and
+select, JTAG data, and the line that says a game runs) reach the ESP32 through 470 ohm / 1 k dividers; ESP32 outputs (3.3 V) go straight to CPLD inputs, which accept TTL levels.
 
 Speed: one bit costs the NES about 35 CPU cycles, so about 6 KB/s. Writing a 64 KB image takes about
 half a minute including erasing (25 ms per 4 KB sector) and the checksums (1.5 s per chip).
@@ -183,11 +183,10 @@ An independent chip that hashes what was written would connect to the same bus.
 
 | What | Why it matters |
 |---|---|
-| Turn `mapper.jed` into a file a JTAG adapter can play, and program a chip | The fitting is done; the last step to the chip is not. |
+| Program a chip with `hardware/cpld/mapper.svf` | The fitting is done and the JTAG file is made, but it has never been played into a chip. |
 | Run the loader in an NES emulator, with the mapper added to it, and the real ROMs | The model in `loader/sim` is mine; an emulator has the real PPU and CPU timing. |
 | Does a real PPU write the CHR flash through `$2007`? | CHR RAM cartridges are written this way, so the write pulse exists; with flash I have not seen it proven. If not, the board needs a second way to the CHR flash. |
 | Timing of /ROMSEL against M2 | The mapper relies on /ROMSEL still showing the address when M2 falls, as MMC1 replacements do. |
-| READY has no pull-down | With an ESP32 without program the line floats. The loader copes with that in simulation; a resistor is better. |
 | Component height inside a cartridge shell | The ESP32 module and the PLCC chips are tall. Not checked against a shell. |
 | Which side of the board faces the label | Taken from the NESdev pin numbering; check against a real cartridge before ordering. |
 | Android app | The Bluetooth protocol is in [ble-protocol.md](ble-protocol.md). |

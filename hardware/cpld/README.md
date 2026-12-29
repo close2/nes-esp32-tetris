@@ -9,6 +9,7 @@
 | `check_pins.py` | compares ports and pins with the board (`../gen/design.py`) |
 | `test.sh` | runs the tests; needs iverilog |
 | `fit.sh` | makes `mapper.jed` and `mapper.fit` |
+| `svf.sh`, `mapper.svf` | the JTAG file made from `mapper.jed` |
 | `gate_prims.v`, `gate_fix.sed` | what a simulator needs to run the fitter's model of the chip |
 
 ## State (2026-12-29)
@@ -39,7 +40,7 @@ one set of bus timings that I chose (see `cycle` in `mapper_tb.v`).
    scripts of [hoglet67/atf15xx_yosys](https://github.com/hoglet67/atf15xx_yosys). Its README says
    how to get the fitter out of Microchip's ProChip Designer download. (`innoextract` unpacks that
    installer without running it; the fitter is in `app/Prochip/pldfit`.)
-2. `mapper.jed` has to become something a JTAG adapter can play (SVF). That is possible with
-   Microchip's ATMISP or with the tools of [whitequark/prjbureau](https://github.com/whitequark/prjbureau).
-   **Not done; I have used neither.**
-3. Program through J3 (5 V JTAG).
+2. `./svf.sh`: turns `mapper.jed` into `mapper.svf`, the file a JTAG adapter plays, with the tools of
+   [whitequark/prjbureau](https://github.com/whitequark/prjbureau), and checks that the result
+   converts back to the same fuses. **Never played into a chip.**
+3. Program through J3 (5 V JTAG), for example with openocd's `svf` command. Not done.

@@ -1,7 +1,7 @@
 ; Copyright 2026 Christian Loitsch
 ; SPDX-License-Identifier: Apache-2.0
 ;
-; The loader: the program in slot 0 of the cartridge.
+; The loader: the program in slots 0 and 1 of the cartridge.
 ;
 ; It runs when the console is switched on, and whenever the ESP32 asks the
 ; mapper to show slot 0 (the take-over).  It then either starts the selected

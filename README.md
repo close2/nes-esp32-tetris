@@ -4,13 +4,13 @@ An open-hardware NES cartridge for Tetris tournaments (sized for Dr. Mario as we
 
 > [!IMPORTANT]
 > **Status: design stage (board revision A). Nothing has been built.**
-> Everything in this repository is tested in simulation only. The CPLD mapper logic has not yet been fitted to the chip, and the 6502 loader has not run on a real or emulated NES.
+> Everything in this repository is tested in simulation only. No chip has been programmed, and the 6502 loader has not run on a real or emulated NES.
 
 | Part | State |
 |---|---|
 | Schematic and board | Pass KiCad checks (0 errors, 0 unconnected) |
 | ESP32 firmware (Toit) | Compiles; host tests pass against a model of the loader |
-| CPLD mapper logic (Verilog) | Passes directed tests and 1M-cycle replay; **not yet fitted** to the chip |
+| CPLD mapper logic (Verilog) | Fits the chip with the board's pins (36 of 64 macrocells); source and fitted model pass directed tests and a 1M-cycle replay; **no chip programmed** |
 | NES loader (6502 assembly) | Passes simulation tests; **not yet run on a real or emulated NES** |
 
 No game is included. You supply your own dump of a cartridge you own.
@@ -59,7 +59,7 @@ On power-on, the loader boots the last selected slot by itself without waiting f
 ## Hardware at a glance
 
 - **Flash (U3, U4):** Two SST39SF040 (512 KB, 5 V parallel flash), giving 16 slots of 32 KB PRG + 32 KB CHR. Slots 0–1 hold the loader and a 4 KB append-only slot selection log (2048 selections per erase); slots 2–15 hold up to 14 game images (numbered 1–14 over Bluetooth).
-- **Mapper (U5):** ATF1504AS-10AU44 5 V CPLD (64 macrocells; estimated 26 flip-flops and ~35 macrocells). Implements the MMC1 subset used by Tetris and TetrisGYM, and as far as I know by Dr. Mario (not checked; fixed 32 KB PRG, 4 KB / 8 KB CHR banking, all four mirroring modes, shift-register reset, and consecutive-write ignore), plus loader-mode registers at `$6000-$7FFF` and `$E000`.
+- **Mapper (U5):** ATF1504AS-10AU44 5 V CPLD (64 macrocells; the design uses 36, with 26 flip-flops). Implements the MMC1 subset used by Tetris and TetrisGYM, and as far as I know by Dr. Mario (not checked; fixed 32 KB PRG, 4 KB / 8 KB CHR banking, all four mirroring modes, shift-register reset, and consecutive-write ignore), plus loader-mode registers at `$6000-$7FFF` and `$E000`.
 - **MCU (U1):** ESP32-WROOM-32E (any ESP32-WROOM-32 fits), supplied through a 1 ohm / 100 uF filter and AP2115M-3.3 regulator (U2) to keep radio current spikes off the console's 5 V rail.
 - **Lockout (U6):** Optional ATtiny13A for [avrciczz](https://github.com/krikzz/avrciczz) on front-loaders; leave unpopulated for top-loaders (first target: NTSC top-loader).
 - **First-loader bring-up:** Because a blank cartridge has no loader, the initial loader image is written either in a PLCC-32 programmer before soldering or on the bench (out of the console) using four 74HCT595 shift registers enabled by solder jumper `JP1`.
@@ -82,11 +82,11 @@ Full component list: [hardware/bom.csv](hardware/bom.csv).
 
 See [docs/design.md](docs/design.md#open-work) for the complete list. The main blockers before fabrication and tournament use are:
 
-- **Fit `mapper.v` to the ATF1504AS** (`hardware/cpld/fit.sh`) and confirm the fitter accepts the board's pin assignment before ordering PCBs.
+- **Program a CPLD:** the JTAG file `hardware/cpld/mapper.svf` exists but has never been played into a chip.
 - **Emulate the loader with real ROMs** in an NES emulator that models real CPU/PPU timing, rather than the bus-access stand-in in `loader/sim`.
 - **Verify CHR flash writes through PPU `$2007`** on real hardware, and verify `/ROMSEL` against `M2` timing.
 - **Check mechanical fit:** component heights (ESP32 module and PLCC flash) inside a cartridge shell, and which side of the board faces the label.
-- **Minor hardware/software items:** add a pull-down resistor on `READY`, write the Android app, add Bluetooth pairing/PIN (currently open to anyone in range), and optionally add CPLD programming from the ESP32.
+- **Minor hardware/software items:** write the Android app, add Bluetooth pairing/PIN (currently open to anyone in range), and optionally add CPLD programming from the ESP32.
 
 ---
 
@@ -95,6 +95,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 | Path | Contents |
 |---|---|
 | [docs/design.md](docs/design.md) | Main architecture description: memory map, CPLD mapper, loader, take-over simulation, and open work |
+| [docs/hardware-explained.md](docs/hardware-explained.md) | Guided explanation of the cartridge hardware, bus signals, CPLD/Verilog mapper, and simulation for software programmers |
 | [docs/plan.md](docs/plan.md) | Feasibility study, game requirements, risks, and staged plan (section 4 is superseded by `design.md`) |
 | [docs/ble-protocol.md](docs/ble-protocol.md) | Bluetooth Low Energy service, commands, and status format |
 | [docs/link-protocol.md](docs/link-protocol.md) | SPI command and report protocol between the ESP32 and the 6502 loader |
