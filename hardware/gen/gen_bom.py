@@ -6,7 +6,6 @@ import os
 import re
 
 import design as d
-import geometry as g
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bom.csv")
 
@@ -17,10 +16,7 @@ def natural(ref):
 
 
 def main():
-    optional = {"K%d" % (i + 1) for i, k in enumerate(g.KEYS) if k[0] not in g.REQUIRED_KEYS}
-    optional |= {p.ref for p in d.PARTS
-                 if p.group and p.group not in g.REQUIRED_KEYS and p.ref.startswith("R")
-                 and not p.group.startswith("digit")}
+    optional = set()
     groups = {}
     for p in d.PARTS:
         if p.src == "-":                       # copper only: pads on the board

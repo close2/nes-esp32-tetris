@@ -9,6 +9,7 @@ Run with the system Python that can `import pcbnew`.
 
 import json
 import math
+import re
 import os
 import sys
 
@@ -104,7 +105,7 @@ class Builder:
                     f.SetVisible(False)
         if part.dnp:
             fp.SetDNP(True)
-        if part.ref[0] not in "UJ":
+        if part.ref[0] not in "U":
             # dense board: these designators go on the assembly (Fab) layer only
             r = fp.Reference()
             r.SetLayer(pcbnew.F_Fab)
@@ -115,6 +116,9 @@ class Builder:
             netname = part.pins.get(pad.GetNumber())
             if netname:
                 pad.SetNet(self.net(netname))
+                if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                    # header pins: solid into the pour, a thermal relief can be cut off here
+                    pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         self.b.Add(fp)
         return fp
 
@@ -266,15 +270,15 @@ def place():
            [pcbnew.F_Cu, pcbnew.B_Cu], keepout=("vias", "pour"), name="card edge")
 
     # silkscreen
-    B.text("%s rev %s" % (d.PROJECT, d.REV), (22, 30.0), size=1.5, bold=True)
-    B.text("1.2 mm board, ENIG, bevelled edge", (22, 27.6), size=1.0)
-    B.text("JP1: bench only", (21.5, 53.2), size=0.8)
-    for ref, labels in (("J2", ["G", "5V", "EN", "IO0", "TX", "RX"]),
-                        ("J3", ["G", "5V", "TCK", "TDO", "TMS", "TDI"]),
-                        ("J4", ["G", "3V", "SCL", "SDA"])):
+    B.text("%s rev %s" % (d.PROJECT, d.REV), (34, 30.4), size=1.5, bold=True)
+    B.text("1.2 mm, ENIG, bevelled edge", (33, 28.2), size=1.0)
+    B.text("JP1: bench only", (23.2, 53.0), size=0.8)
+    for ref, labels in (("J2", ["G", "5V", "EN", "0", "TX", "RX"]),
+                        ("J3", ["G", "5V", "CK", "DO", "MS", "DI"]),
+                        ("J4", ["G", "3V", "CL", "DA"])):
         x0, y0 = [p for p in d.PARTS if p.ref == ref][0].pos
         for i, lab in enumerate(labels):
-            B.text(lab, (x0 + i * 2.54, y0 - 3.1), size=0.7)
+            B.text(lab, (x0 + i * 2.54, y0 - 3.2), size=0.8)
 
     pcbnew.SaveBoard(PCB, board)
     print("placed %d footprints, %d nets" % (len(fps), board.GetNetCount() - 1))
@@ -296,11 +300,29 @@ def finish(board):
     print("board saved: %d track segments, %d vias" % (len(tracks) - vias, vias))
 
 
+def relieve(board, report):
+    """Join pads solidly to the pour where the design rule check found a thermal
+    relief with too few spokes (tracks beside the pad cut the others off)."""
+    text = open(report).read()
+    hits = set(re.findall(r"\[starved_thermal\].*?Pad (\S+) \[[^\]]*\] of (\S+)", text, re.S))
+    for number, ref in sorted(hits):
+        fp = board.FindFootprintByReference(ref)
+        for pad in fp.Pads():
+            if pad.GetNumber() == number:
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        print("solid pour connection: %s pad %s" % (ref, number))
+    if hits:
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard(PCB, board)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "place"
     if cmd == "place":
         place()
     elif cmd == "finish":
         finish(pcbnew.LoadBoard(PCB))
+    elif cmd == "relieve":
+        relieve(pcbnew.LoadBoard(PCB), sys.argv[2])
     else:
         sys.exit(__doc__)

@@ -8792,6 +8792,168 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 297.18 83.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b8a796e2-87fd-5317-b3e7-4cabdfe769d1")
+		(property "Reference" "R2"
+			(at 299.48 82.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 299.48 85.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+			(at 297.18 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 297.18 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "Keeps the program flash deselected on the bench, where nothing drives the CPU bus. M2 is held low there by its sense divider, so the mapper keeps its power-on state."
+			(at 297.18 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "MPN" ""
+			(at 297.18 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Source" "common value"
+			(at 297.18 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "1" (uuid "e8c29513-7678-5b9c-a977-d02d5333d9d1"))
+		(pin "2" (uuid "78f6784e-e794-5ef2-ae1a-149abecdb938"))
+		(instances
+			(project "nes-esp32-tetris"
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R2") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 297.18 80.01) (xy 297.18 77.47))
+		(stroke (width 0) (type default))
+		(uuid "03001884-a4cd-5610-9db3-94b12a977f18")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 297.18 77.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c026e4d9-b317-518a-b6bc-fed593a03f9b")
+		(property "Reference" "#PWR021"
+			(at 297.18 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 297.18 72.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1 1))
+			)
+		)
+		(property "Footprint" ""
+			(at 297.18 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 297.18 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 297.18 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "1" (uuid "e16598ca-f9d3-57dc-bc0b-4d22ede41581"))
+		(instances
+			(project "nes-esp32-tetris"
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR021") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 297.18 87.63) (xy 297.18 90.17))
+		(stroke (width 0) (type default))
+		(uuid "e0f8b24c-5fbf-58ec-8581-508568d8e26b")
+	)
+	(label "ROMSEL_N"
+		(at 297.18 90.17 270)
+		(effects
+			(font (size 1.27 1.27))
+			(justify right bottom)
+		)
+		(uuid "9ded62f3-7ebb-548d-8336-09f8396a8ad2")
+	)
+	(symbol
 		(lib_id "Memory_Flash:SST39SF040")
 		(at 220.98 246.38 0)
 		(unit 1)
@@ -8918,8 +9080,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c026e4d9-b317-518a-b6bc-fed593a03f9b")
-		(property "Reference" "#PWR021"
+		(uuid "32e45a73-55f6-5ccb-8c52-6f333fe3c39f")
+		(property "Reference" "#PWR022"
 			(at 220.98 283.21 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8963,10 +9125,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "e16598ca-f9d3-57dc-bc0b-4d22ede41581"))
+		(pin "1" (uuid "2632facd-17a7-5870-9839-62d0213bb57a"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR021") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR022") (unit 1))
 			)
 		)
 	)
@@ -8985,8 +9147,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "32e45a73-55f6-5ccb-8c52-6f333fe3c39f")
-		(property "Reference" "#PWR022"
+		(uuid "1b300af2-2377-5da1-94c4-0eac20ff0108")
+		(property "Reference" "#PWR023"
 			(at 220.98 207.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9030,10 +9192,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "2632facd-17a7-5870-9839-62d0213bb57a"))
+		(pin "1" (uuid "30688bb9-ec4d-5288-901f-5124e16f6205"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR022") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR023") (unit 1))
 			)
 		)
 	)
@@ -9524,8 +9686,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1b300af2-2377-5da1-94c4-0eac20ff0108")
-		(property "Reference" "#PWR023"
+		(uuid "925ec165-0041-50e9-9391-5ad87592b70f")
+		(property "Reference" "#PWR024"
 			(at 276.86 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9569,10 +9731,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "30688bb9-ec4d-5288-901f-5124e16f6205"))
+		(pin "1" (uuid "cc1bb211-4d61-5fc8-855e-3a177def45f7"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR023") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR024") (unit 1))
 			)
 		)
 	)
@@ -9591,8 +9753,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "925ec165-0041-50e9-9391-5ad87592b70f")
-		(property "Reference" "#PWR024"
+		(uuid "23f16d77-2adb-5e75-be25-c413ea774378")
+		(property "Reference" "#PWR025"
 			(at 276.86 227.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9636,10 +9798,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "cc1bb211-4d61-5fc8-855e-3a177def45f7"))
+		(pin "1" (uuid "d219c55b-9b21-58e4-a0db-89617e172628"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR024") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR025") (unit 1))
 			)
 		)
 	)
@@ -9690,7 +9852,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "5 V CPLD, 64 macrocells. Programmed through J3. Pins 43 and 44 are free."
+		(property "Description" "5 V CPLD, 64 macrocells. Programmed through J3. Pin 44 is free."
 			(at 355.6 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9821,8 +9983,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "23f16d77-2adb-5e75-be25-c413ea774378")
-		(property "Reference" "#PWR025"
+		(uuid "6d2af355-6adf-5168-9bcd-a05c50d2370a")
+		(property "Reference" "#PWR026"
 			(at 355.6 200.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9866,10 +10028,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "d219c55b-9b21-58e4-a0db-89617e172628"))
+		(pin "1" (uuid "b779ecae-198e-5e37-8b34-4ef85568bd24"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR025") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR026") (unit 1))
 			)
 		)
 	)
@@ -9940,8 +10102,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "6d2af355-6adf-5168-9bcd-a05c50d2370a")
-		(property "Reference" "#PWR026"
+		(uuid "29f7a445-4068-508d-bbe7-fd3542dea69e")
+		(property "Reference" "#PWR027"
 			(at 355.6 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9985,10 +10147,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "b779ecae-198e-5e37-8b34-4ef85568bd24"))
+		(pin "1" (uuid "0237b680-8ae4-52d2-98e4-f3b0fda23605"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR026") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR027") (unit 1))
 			)
 		)
 	)
@@ -10343,7 +10505,19 @@
 		)
 		(uuid "8a59c2b2-ab66-5027-aa36-d25a204f6bb6")
 	)
-	(no_connect (at 370.84 152.4) (uuid "83023743-9a94-5686-a462-a2d239370c06"))
+	(wire
+		(pts (xy 370.84 152.4) (xy 373.38 152.4))
+		(stroke (width 0) (type default))
+		(uuid "b4bda429-d1e5-590f-a25f-502620a11f84")
+	)
+	(label "CPU_D2"
+		(at 373.38 152.4 0)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left bottom)
+		)
+		(uuid "c8af2c32-a8a6-55f6-9055-9785e76921fd")
+	)
 	(no_connect (at 370.84 149.86) (uuid "eda1eca3-ee0f-5767-9042-77eb97302f84"))
 	(symbol
 		(lib_id "Device:C")
@@ -10442,8 +10616,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "29f7a445-4068-508d-bbe7-fd3542dea69e")
-		(property "Reference" "#PWR027"
+		(uuid "3b1fef0a-eb7a-5ceb-9dbe-bacdc543265d")
+		(property "Reference" "#PWR028"
 			(at 426.72 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10487,10 +10661,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "0237b680-8ae4-52d2-98e4-f3b0fda23605"))
+		(pin "1" (uuid "2029e374-c08b-5eb4-adf7-02d5fea6bc12"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR027") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR028") (unit 1))
 			)
 		)
 	)
@@ -10509,8 +10683,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3b1fef0a-eb7a-5ceb-9dbe-bacdc543265d")
-		(property "Reference" "#PWR028"
+		(uuid "687863f4-d337-567d-b8cb-2e0cca619468")
+		(property "Reference" "#PWR029"
 			(at 426.72 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10554,10 +10728,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "2029e374-c08b-5eb4-adf7-02d5fea6bc12"))
+		(pin "1" (uuid "f027194e-a77e-5803-b468-dabc892ba170"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR028") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR029") (unit 1))
 			)
 		)
 	)
@@ -10658,8 +10832,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "687863f4-d337-567d-b8cb-2e0cca619468")
-		(property "Reference" "#PWR029"
+		(uuid "6e350c6f-1dec-5404-bb22-870c9739dedd")
+		(property "Reference" "#PWR030"
 			(at 441.96 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10703,10 +10877,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "f027194e-a77e-5803-b468-dabc892ba170"))
+		(pin "1" (uuid "12c52afa-8b10-5ad7-8b71-af1762df184a"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR029") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR030") (unit 1))
 			)
 		)
 	)
@@ -10725,8 +10899,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "6e350c6f-1dec-5404-bb22-870c9739dedd")
-		(property "Reference" "#PWR030"
+		(uuid "d6bf33c3-ae3a-5d47-aa3f-87ee0c905859")
+		(property "Reference" "#PWR031"
 			(at 441.96 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10770,10 +10944,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "12c52afa-8b10-5ad7-8b71-af1762df184a"))
+		(pin "1" (uuid "3b7ebca7-0326-52af-9f6d-672e375d640b"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR030") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR031") (unit 1))
 			)
 		)
 	)
@@ -10874,8 +11048,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d6bf33c3-ae3a-5d47-aa3f-87ee0c905859")
-		(property "Reference" "#PWR031"
+		(uuid "a854e6bc-67cc-532a-a0e2-5dffd484738e")
+		(property "Reference" "#PWR032"
 			(at 457.2 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10919,10 +11093,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "3b7ebca7-0326-52af-9f6d-672e375d640b"))
+		(pin "1" (uuid "7d2e1b2a-7aa9-5613-b5e2-71dbc3d7841b"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR031") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR032") (unit 1))
 			)
 		)
 	)
@@ -10941,8 +11115,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a854e6bc-67cc-532a-a0e2-5dffd484738e")
-		(property "Reference" "#PWR032"
+		(uuid "be407285-8d30-5dc9-be19-5c6a3c7bcbf7")
+		(property "Reference" "#PWR033"
 			(at 457.2 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10986,10 +11160,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "7d2e1b2a-7aa9-5613-b5e2-71dbc3d7841b"))
+		(pin "1" (uuid "0faed61f-0d17-5b7b-9c36-7c3ecd186a4d"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR032") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR033") (unit 1))
 			)
 		)
 	)
@@ -11090,8 +11264,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "be407285-8d30-5dc9-be19-5c6a3c7bcbf7")
-		(property "Reference" "#PWR033"
+		(uuid "57dca8f2-2593-5f54-93e3-427a1cdff727")
+		(property "Reference" "#PWR034"
 			(at 472.44 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11135,10 +11309,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "0faed61f-0d17-5b7b-9c36-7c3ecd186a4d"))
+		(pin "1" (uuid "9ef8b790-dc04-5fe9-95d6-e6d566775213"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR033") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR034") (unit 1))
 			)
 		)
 	)
@@ -11157,8 +11331,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "57dca8f2-2593-5f54-93e3-427a1cdff727")
-		(property "Reference" "#PWR034"
+		(uuid "9ea5fde6-017b-5bf2-aebe-c9a3186651db")
+		(property "Reference" "#PWR035"
 			(at 472.44 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11202,10 +11376,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "9ef8b790-dc04-5fe9-95d6-e6d566775213"))
+		(pin "1" (uuid "60a3e259-42af-55c9-9cfa-1e4581c62400"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR034") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR035") (unit 1))
 			)
 		)
 	)
@@ -11219,8 +11393,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b8a796e2-87fd-5317-b3e7-4cabdfe769d1")
-		(property "Reference" "R2"
+		(uuid "3e319cdd-0a5a-5d61-9b08-9adc9dfcec8d")
+		(property "Reference" "R3"
 			(at 429.02 199.36 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11283,11 +11457,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "e8c29513-7678-5b9c-a977-d02d5333d9d1"))
-		(pin "2" (uuid "78f6784e-e794-5ef2-ae1a-149abecdb938"))
+		(pin "1" (uuid "91e11901-65ce-5dea-8106-ef5c943c382b"))
+		(pin "2" (uuid "95fac871-3152-569a-8064-7f2461809967"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R2") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R3") (unit 1))
 			)
 		)
 	)
@@ -11319,8 +11493,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9ea5fde6-017b-5bf2-aebe-c9a3186651db")
-		(property "Reference" "#PWR035"
+		(uuid "ff9ca0d9-d9dd-5747-83d6-af0cd4cb0e84")
+		(property "Reference" "#PWR036"
 			(at 426.72 207.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11364,10 +11538,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "60a3e259-42af-55c9-9cfa-1e4581c62400"))
+		(pin "1" (uuid "77670a2e-2ed2-5a17-b7d4-ab5eadf9a5db"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR035") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR036") (unit 1))
 			)
 		)
 	)
@@ -11381,8 +11555,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3e319cdd-0a5a-5d61-9b08-9adc9dfcec8d")
-		(property "Reference" "R3"
+		(uuid "3d3b3ac1-502d-5a14-886f-5fe25cd86139")
+		(property "Reference" "R4"
 			(at 444.26 199.36 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11445,11 +11619,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "91e11901-65ce-5dea-8106-ef5c943c382b"))
-		(pin "2" (uuid "95fac871-3152-569a-8064-7f2461809967"))
+		(pin "1" (uuid "a4c0959c-2da4-5bc5-824c-9ed7988a2120"))
+		(pin "2" (uuid "374db72b-197c-560a-a95c-5e1a9e9e53c3"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R3") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R4") (unit 1))
 			)
 		)
 	)
@@ -11481,8 +11655,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ff9ca0d9-d9dd-5747-83d6-af0cd4cb0e84")
-		(property "Reference" "#PWR036"
+		(uuid "8bbcddef-363c-52ac-bd31-e91791f4f6a3")
+		(property "Reference" "#PWR037"
 			(at 441.96 207.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11526,10 +11700,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "77670a2e-2ed2-5a17-b7d4-ab5eadf9a5db"))
+		(pin "1" (uuid "6315c656-ca26-57db-8427-a7830414b093"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR036") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR037") (unit 1))
 			)
 		)
 	)
@@ -11667,8 +11841,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8bbcddef-363c-52ac-bd31-e91791f4f6a3")
-		(property "Reference" "#PWR037"
+		(uuid "29311719-a390-51a9-ae76-eb40fd63f96e")
+		(property "Reference" "#PWR038"
 			(at 546.1 218.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11712,10 +11886,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "6315c656-ca26-57db-8427-a7830414b093"))
+		(pin "1" (uuid "c1b0d6a3-6c4c-547b-a022-d4ffc047ab4c"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR037") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR038") (unit 1))
 			)
 		)
 	)
@@ -11734,8 +11908,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "29311719-a390-51a9-ae76-eb40fd63f96e")
-		(property "Reference" "#PWR038"
+		(uuid "3d2b4baf-e400-5a5f-995b-200527385a50")
+		(property "Reference" "#PWR039"
 			(at 546.1 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11779,10 +11953,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "c1b0d6a3-6c4c-547b-a022-d4ffc047ab4c"))
+		(pin "1" (uuid "521c47c8-ca7c-5b57-9cfb-4c85d2c0e5e1"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR038") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR039") (unit 1))
 			)
 		)
 	)
@@ -12193,8 +12367,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3d2b4baf-e400-5a5f-995b-200527385a50")
-		(property "Reference" "#PWR039"
+		(uuid "27ee07d8-3c94-57ee-ac84-74759395b7f7")
+		(property "Reference" "#PWR040"
 			(at 490.22 133.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12238,10 +12412,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "521c47c8-ca7c-5b57-9cfb-4c85d2c0e5e1"))
+		(pin "1" (uuid "d0045f96-dc7c-5b16-9a66-5cb7de6cc863"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR039") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR040") (unit 1))
 			)
 		)
 	)
@@ -12260,8 +12434,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "27ee07d8-3c94-57ee-ac84-74759395b7f7")
-		(property "Reference" "#PWR040"
+		(uuid "d31d13a2-cbbb-540f-9ab5-2761b90514d4")
+		(property "Reference" "#PWR041"
 			(at 490.22 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12305,10 +12479,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "d0045f96-dc7c-5b16-9a66-5cb7de6cc863"))
+		(pin "1" (uuid "d83aeaa9-1e3b-5e72-a4fc-b1ca93fc9718"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR040") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR041") (unit 1))
 			)
 		)
 	)
@@ -12409,8 +12583,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d31d13a2-cbbb-540f-9ab5-2761b90514d4")
-		(property "Reference" "#PWR041"
+		(uuid "efccabae-28c3-503c-88cd-16d908f97b47")
+		(property "Reference" "#PWR042"
 			(at 474.98 133.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12454,10 +12628,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "d83aeaa9-1e3b-5e72-a4fc-b1ca93fc9718"))
+		(pin "1" (uuid "daa8f0bc-7980-5526-be5f-23bd537f9ebe"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR041") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR042") (unit 1))
 			)
 		)
 	)
@@ -12476,8 +12650,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "efccabae-28c3-503c-88cd-16d908f97b47")
-		(property "Reference" "#PWR042"
+		(uuid "739cbd9e-d95c-5bc7-8f7f-52f420a506fd")
+		(property "Reference" "#PWR043"
 			(at 474.98 146.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12521,10 +12695,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "daa8f0bc-7980-5526-be5f-23bd537f9ebe"))
+		(pin "1" (uuid "f413c029-6d4e-515d-8f95-c85622e8ec6c"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR042") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR043") (unit 1))
 			)
 		)
 	)
@@ -12538,8 +12712,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3d3b3ac1-502d-5a14-886f-5fe25cd86139")
-		(property "Reference" "R4"
+		(uuid "3cd4cc53-c3d5-55c3-aa59-7eb1f89e820d")
+		(property "Reference" "R5"
 			(at 492.52 163.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12602,11 +12776,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "a4c0959c-2da4-5bc5-824c-9ed7988a2120"))
-		(pin "2" (uuid "374db72b-197c-560a-a95c-5e1a9e9e53c3"))
+		(pin "1" (uuid "5828b095-e427-5c8c-a825-c74f23e5cb66"))
+		(pin "2" (uuid "1ba6066e-d752-52f9-a605-7ef8c44153d9"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R4") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R5") (unit 1))
 			)
 		)
 	)
@@ -12625,8 +12799,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "739cbd9e-d95c-5bc7-8f7f-52f420a506fd")
-		(property "Reference" "#PWR043"
+		(uuid "9f92aff9-4582-5ffd-a706-ac2374646cfe")
+		(property "Reference" "#PWR044"
 			(at 490.22 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12670,10 +12844,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "f413c029-6d4e-515d-8f95-c85622e8ec6c"))
+		(pin "1" (uuid "a41d0cb7-a74b-5f62-878f-edcbb967c6be"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR043") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR044") (unit 1))
 			)
 		)
 	)
@@ -12800,8 +12974,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9f92aff9-4582-5ffd-a706-ac2374646cfe")
-		(property "Reference" "#PWR044"
+		(uuid "0a2444de-0a86-5305-84fe-eb197bc5961c")
+		(property "Reference" "#PWR045"
 			(at 474.98 171.45 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12845,10 +13019,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "a41d0cb7-a74b-5f62-878f-edcbb967c6be"))
+		(pin "1" (uuid "3e1c3e8e-6593-5981-9251-8c93d993b5f6"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR044") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR045") (unit 1))
 			)
 		)
 	)
@@ -12862,8 +13036,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3cd4cc53-c3d5-55c3-aa59-7eb1f89e820d")
-		(property "Reference" "R5"
+		(uuid "711070f5-032b-5e38-bba0-2e71c2d64c5d")
+		(property "Reference" "R6"
 			(at 322.34 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12926,11 +13100,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "5828b095-e427-5c8c-a825-c74f23e5cb66"))
-		(pin "2" (uuid "1ba6066e-d752-52f9-a605-7ef8c44153d9"))
+		(pin "1" (uuid "9ac942a9-cfe0-5bd0-8807-bbe4b79d1516"))
+		(pin "2" (uuid "6f72d393-b79c-5581-8be6-d5ae409ac0e7"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R5") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R6") (unit 1))
 			)
 		)
 	)
@@ -12970,8 +13144,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "711070f5-032b-5e38-bba0-2e71c2d64c5d")
-		(property "Reference" "R6"
+		(uuid "8fd4824a-111c-5992-a8d1-70febb95a76d")
+		(property "Reference" "R7"
 			(at 322.34 318.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13034,11 +13208,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "9ac942a9-cfe0-5bd0-8807-bbe4b79d1516"))
-		(pin "2" (uuid "6f72d393-b79c-5581-8be6-d5ae409ac0e7"))
+		(pin "1" (uuid "156cbace-0e69-5f2c-a363-3c042e5b2ed9"))
+		(pin "2" (uuid "abce86f9-525d-53af-9b85-dc602459e9c0"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R6") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R7") (unit 1))
 			)
 		)
 	)
@@ -13070,8 +13244,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0a2444de-0a86-5305-84fe-eb197bc5961c")
-		(property "Reference" "#PWR045"
+		(uuid "0c580f5f-b4a1-58b5-94ad-964306c07699")
+		(property "Reference" "#PWR046"
 			(at 320.04 326.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13115,10 +13289,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "3e1c3e8e-6593-5981-9251-8c93d993b5f6"))
+		(pin "1" (uuid "5c3237b5-90a5-586d-bac8-aaa4b3923c53"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR045") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR046") (unit 1))
 			)
 		)
 	)
@@ -13132,8 +13306,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8fd4824a-111c-5992-a8d1-70febb95a76d")
-		(property "Reference" "R7"
+		(uuid "d10d7900-a4a6-5388-b28c-a9a039dce6a3")
+		(property "Reference" "R8"
 			(at 362.98 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13196,11 +13370,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "156cbace-0e69-5f2c-a363-3c042e5b2ed9"))
-		(pin "2" (uuid "abce86f9-525d-53af-9b85-dc602459e9c0"))
+		(pin "1" (uuid "f3f64c11-036a-5430-bdf4-8facae921d33"))
+		(pin "2" (uuid "8fc48475-564a-518d-93ca-749d5a0ace71"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R7") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R8") (unit 1))
 			)
 		)
 	)
@@ -13240,8 +13414,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d10d7900-a4a6-5388-b28c-a9a039dce6a3")
-		(property "Reference" "R8"
+		(uuid "e5e22b16-d073-5111-8923-b31cbc89c195")
+		(property "Reference" "R9"
 			(at 362.98 318.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13304,11 +13478,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "f3f64c11-036a-5430-bdf4-8facae921d33"))
-		(pin "2" (uuid "8fc48475-564a-518d-93ca-749d5a0ace71"))
+		(pin "1" (uuid "13f6027e-d833-50b7-b621-d36309287642"))
+		(pin "2" (uuid "c3a0e85e-82bf-5daa-87a3-401922acbc10"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R8") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R9") (unit 1))
 			)
 		)
 	)
@@ -13340,8 +13514,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0c580f5f-b4a1-58b5-94ad-964306c07699")
-		(property "Reference" "#PWR046"
+		(uuid "7ef41b10-4294-5421-a188-e75809ca4710")
+		(property "Reference" "#PWR047"
 			(at 360.68 326.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13385,10 +13559,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "5c3237b5-90a5-586d-bac8-aaa4b3923c53"))
+		(pin "1" (uuid "117298da-7579-56c4-a6c3-e51bbe43069f"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR046") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR047") (unit 1))
 			)
 		)
 	)
@@ -13402,8 +13576,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e5e22b16-d073-5111-8923-b31cbc89c195")
-		(property "Reference" "R9"
+		(uuid "3cd180ee-f20f-52d4-9283-69e814b76ac3")
+		(property "Reference" "R10"
 			(at 403.62 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13466,11 +13640,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "13f6027e-d833-50b7-b621-d36309287642"))
-		(pin "2" (uuid "c3a0e85e-82bf-5daa-87a3-401922acbc10"))
+		(pin "1" (uuid "e562349f-28cc-52f9-87dd-c401d681eb5a"))
+		(pin "2" (uuid "c65f2d5b-e853-57a4-b491-8fa1e07dd507"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R9") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R10") (unit 1))
 			)
 		)
 	)
@@ -13510,8 +13684,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3cd180ee-f20f-52d4-9283-69e814b76ac3")
-		(property "Reference" "R10"
+		(uuid "7ba117e0-5aa7-5f40-98e1-21fba65fcecb")
+		(property "Reference" "R11"
 			(at 403.62 318.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13574,11 +13748,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "e562349f-28cc-52f9-87dd-c401d681eb5a"))
-		(pin "2" (uuid "c65f2d5b-e853-57a4-b491-8fa1e07dd507"))
+		(pin "1" (uuid "a29339f5-e451-597d-87cd-0eff20e09d12"))
+		(pin "2" (uuid "fb5259a1-fbb3-55c1-9b60-e89233030052"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R10") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R11") (unit 1))
 			)
 		)
 	)
@@ -13610,8 +13784,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7ef41b10-4294-5421-a188-e75809ca4710")
-		(property "Reference" "#PWR047"
+		(uuid "605e163a-ef93-5b35-b87b-f9ae07d13841")
+		(property "Reference" "#PWR048"
 			(at 401.32 326.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13655,10 +13829,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "117298da-7579-56c4-a6c3-e51bbe43069f"))
+		(pin "1" (uuid "459b1640-a7b6-5a7c-9fca-72db5fc7b637"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR047") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR048") (unit 1))
 			)
 		)
 	)
@@ -13672,8 +13846,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7ba117e0-5aa7-5f40-98e1-21fba65fcecb")
-		(property "Reference" "R11"
+		(uuid "ddfb9db9-72b6-532f-913c-eb477f091fa1")
+		(property "Reference" "R12"
 			(at 444.26 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13736,11 +13910,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "a29339f5-e451-597d-87cd-0eff20e09d12"))
-		(pin "2" (uuid "fb5259a1-fbb3-55c1-9b60-e89233030052"))
+		(pin "1" (uuid "4e12705d-2260-58e8-bf62-77798c251fe4"))
+		(pin "2" (uuid "0f927e96-e2f9-51fa-8a82-ca09a959d34e"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R11") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R12") (unit 1))
 			)
 		)
 	)
@@ -13780,8 +13954,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ddfb9db9-72b6-532f-913c-eb477f091fa1")
-		(property "Reference" "R12"
+		(uuid "235cdf7e-6450-5fbc-95e8-bb5d66d89397")
+		(property "Reference" "R13"
 			(at 444.26 318.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13844,11 +14018,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "4e12705d-2260-58e8-bf62-77798c251fe4"))
-		(pin "2" (uuid "0f927e96-e2f9-51fa-8a82-ca09a959d34e"))
+		(pin "1" (uuid "537665f9-d4d2-556d-bb95-6b14ec2c7c42"))
+		(pin "2" (uuid "645f7d13-211c-5528-b6fd-36b476597f62"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R12") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R13") (unit 1))
 			)
 		)
 	)
@@ -13880,8 +14054,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "605e163a-ef93-5b35-b87b-f9ae07d13841")
-		(property "Reference" "#PWR048"
+		(uuid "21a91c64-11a0-5860-a027-9584f44bc5dd")
+		(property "Reference" "#PWR049"
 			(at 441.96 326.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13925,10 +14099,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "459b1640-a7b6-5a7c-9fca-72db5fc7b637"))
+		(pin "1" (uuid "0cca24ec-577d-5c30-bc82-163467745b15"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR048") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR049") (unit 1))
 			)
 		)
 	)
@@ -13942,8 +14116,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "235cdf7e-6450-5fbc-95e8-bb5d66d89397")
-		(property "Reference" "R13"
+		(uuid "82eb72ea-5677-50e7-9d4a-20f2125d738c")
+		(property "Reference" "R14"
 			(at 484.9 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14006,11 +14180,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "537665f9-d4d2-556d-bb95-6b14ec2c7c42"))
-		(pin "2" (uuid "645f7d13-211c-5528-b6fd-36b476597f62"))
+		(pin "1" (uuid "6af83b9a-47d8-5e51-a978-c079fe998d98"))
+		(pin "2" (uuid "f72aedf2-ca17-5972-afbd-8ff731714299"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R13") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R14") (unit 1))
 			)
 		)
 	)
@@ -14050,8 +14224,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "82eb72ea-5677-50e7-9d4a-20f2125d738c")
-		(property "Reference" "R14"
+		(uuid "f9fa9ee9-d89f-57f1-b0a6-871c56783586")
+		(property "Reference" "R15"
 			(at 484.9 318.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14114,11 +14288,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "6af83b9a-47d8-5e51-a978-c079fe998d98"))
-		(pin "2" (uuid "f72aedf2-ca17-5972-afbd-8ff731714299"))
+		(pin "1" (uuid "bcaf1e39-fab8-512a-9efd-feb10bab90df"))
+		(pin "2" (uuid "858c8a1b-caee-52df-994b-e411fe930291"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R14") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R15") (unit 1))
 			)
 		)
 	)
@@ -14150,8 +14324,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "21a91c64-11a0-5860-a027-9584f44bc5dd")
-		(property "Reference" "#PWR049"
+		(uuid "d05ff9d2-2e7c-554e-8fda-0220d2488c6b")
+		(property "Reference" "#PWR050"
 			(at 482.6 326.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14195,10 +14369,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "0cca24ec-577d-5c30-bc82-163467745b15"))
+		(pin "1" (uuid "b1d0eff0-1c1f-5dbb-a9f3-185cf8b26d66"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR049") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR050") (unit 1))
 			)
 		)
 	)
@@ -14212,8 +14386,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f9fa9ee9-d89f-57f1-b0a6-871c56783586")
-		(property "Reference" "R15"
+		(uuid "bede76fd-a676-5e46-952e-749ec52dcbed")
+		(property "Reference" "R16"
 			(at 525.54 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14276,11 +14450,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "bcaf1e39-fab8-512a-9efd-feb10bab90df"))
-		(pin "2" (uuid "858c8a1b-caee-52df-994b-e411fe930291"))
+		(pin "1" (uuid "283b474d-3549-5d81-b90c-a63a035c62e9"))
+		(pin "2" (uuid "9bef9099-986c-53af-a28c-f437b85bbde1"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R15") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R16") (unit 1))
 			)
 		)
 	)
@@ -14320,8 +14494,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bede76fd-a676-5e46-952e-749ec52dcbed")
-		(property "Reference" "R16"
+		(uuid "0abb2fbe-1f87-5d7b-9418-6277383420f4")
+		(property "Reference" "R17"
 			(at 566.18 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14384,11 +14558,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "283b474d-3549-5d81-b90c-a63a035c62e9"))
-		(pin "2" (uuid "9bef9099-986c-53af-a28c-f437b85bbde1"))
+		(pin "1" (uuid "580511df-80fd-53ec-b4dd-e7d54e2df7ef"))
+		(pin "2" (uuid "0daf138f-b959-557c-9ab5-c2aba33e4db6"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R16") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R17") (unit 1))
 			)
 		)
 	)
@@ -14428,8 +14602,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0abb2fbe-1f87-5d7b-9418-6277383420f4")
-		(property "Reference" "R17"
+		(uuid "6a2921ea-0a74-5bea-a43a-7158248f3320")
+		(property "Reference" "R18"
 			(at 606.82 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14492,11 +14666,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "580511df-80fd-53ec-b4dd-e7d54e2df7ef"))
-		(pin "2" (uuid "0daf138f-b959-557c-9ab5-c2aba33e4db6"))
+		(pin "1" (uuid "42faecb7-9b54-543e-bf21-eb1ccb0a78e3"))
+		(pin "2" (uuid "8d4e62f4-1534-5c13-8eee-cfb14d002a45"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R17") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R18") (unit 1))
 			)
 		)
 	)
@@ -14536,8 +14710,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "6a2921ea-0a74-5bea-a43a-7158248f3320")
-		(property "Reference" "R18"
+		(uuid "fc3edcd4-13dd-5a24-97b0-91c257f956fd")
+		(property "Reference" "R19"
 			(at 647.46 298.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14600,11 +14774,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "42faecb7-9b54-543e-bf21-eb1ccb0a78e3"))
-		(pin "2" (uuid "8d4e62f4-1534-5c13-8eee-cfb14d002a45"))
+		(pin "1" (uuid "66d713a5-18f5-5204-9f92-46eb58bf9872"))
+		(pin "2" (uuid "27343034-682f-5915-9d40-bf2a1ca36f6d"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R18") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R19") (unit 1))
 			)
 		)
 	)
@@ -14836,8 +15010,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d05ff9d2-2e7c-554e-8fda-0220d2488c6b")
-		(property "Reference" "#PWR050"
+		(uuid "80f1e64d-0203-5406-98fa-27e03294e724")
+		(property "Reference" "#PWR051"
 			(at 60.96 520.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14881,10 +15055,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "b1d0eff0-1c1f-5dbb-a9f3-185cf8b26d66"))
+		(pin "1" (uuid "a4244c6a-cef8-5a3d-b3ba-188048e85022"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR050") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR051") (unit 1))
 			)
 		)
 	)
@@ -14916,8 +15090,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "80f1e64d-0203-5406-98fa-27e03294e724")
-		(property "Reference" "#PWR051"
+		(uuid "380a6d63-c2c6-57fe-84b7-0f33ad0fe79d")
+		(property "Reference" "#PWR052"
 			(at 48.26 497.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14961,10 +15135,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "a4244c6a-cef8-5a3d-b3ba-188048e85022"))
+		(pin "1" (uuid "972c106c-6382-5998-8038-d4ba23d87ad5"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR051") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR052") (unit 1))
 			)
 		)
 	)
@@ -15048,8 +15222,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "380a6d63-c2c6-57fe-84b7-0f33ad0fe79d")
-		(property "Reference" "#PWR052"
+		(uuid "1f105a44-b753-589d-baa0-6290ac282941")
+		(property "Reference" "#PWR053"
 			(at 60.96 482.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15093,10 +15267,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "972c106c-6382-5998-8038-d4ba23d87ad5"))
+		(pin "1" (uuid "eddcece5-f757-530f-a5b0-d34b94f0dae9"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR052") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR053") (unit 1))
 			)
 		)
 	)
@@ -15197,8 +15371,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1f105a44-b753-589d-baa0-6290ac282941")
-		(property "Reference" "#PWR053"
+		(uuid "cbfa8b8b-0661-5289-b0b1-a59955a6a1a4")
+		(property "Reference" "#PWR054"
 			(at 101.6 473.71 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15242,10 +15416,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "eddcece5-f757-530f-a5b0-d34b94f0dae9"))
+		(pin "1" (uuid "e7053b69-394a-512b-9243-93ad1c8d01b3"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR053") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR054") (unit 1))
 			)
 		)
 	)
@@ -15264,8 +15438,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "cbfa8b8b-0661-5289-b0b1-a59955a6a1a4")
-		(property "Reference" "#PWR054"
+		(uuid "46a2f01c-9fc8-5bd6-aea9-0023a70c4a4e")
+		(property "Reference" "#PWR055"
 			(at 101.6 486.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15309,10 +15483,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "e7053b69-394a-512b-9243-93ad1c8d01b3"))
+		(pin "1" (uuid "ffd7b483-7919-5302-aa01-a623eb5bace7"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR054") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR055") (unit 1))
 			)
 		)
 	)
@@ -15518,8 +15692,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "46a2f01c-9fc8-5bd6-aea9-0023a70c4a4e")
-		(property "Reference" "#PWR055"
+		(uuid "9191bc3d-f451-51f4-a06d-8e78e46bb948")
+		(property "Reference" "#PWR056"
 			(at 187.96 520.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15563,10 +15737,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "ffd7b483-7919-5302-aa01-a623eb5bace7"))
+		(pin "1" (uuid "06891b8f-5f9f-58b7-a81a-61ba9374b670"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR055") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR056") (unit 1))
 			)
 		)
 	)
@@ -15598,8 +15772,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9191bc3d-f451-51f4-a06d-8e78e46bb948")
-		(property "Reference" "#PWR056"
+		(uuid "7d62cef4-fd3d-5dfa-a19e-f464f9a4eb38")
+		(property "Reference" "#PWR057"
 			(at 175.26 497.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15643,10 +15817,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "06891b8f-5f9f-58b7-a81a-61ba9374b670"))
+		(pin "1" (uuid "02e4ba18-4f5b-5a35-b8bc-cf3c77bb7b0d"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR056") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR057") (unit 1))
 			)
 		)
 	)
@@ -15730,8 +15904,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7d62cef4-fd3d-5dfa-a19e-f464f9a4eb38")
-		(property "Reference" "#PWR057"
+		(uuid "b1526c42-2a8f-508c-9e97-d280ccd12d12")
+		(property "Reference" "#PWR058"
 			(at 187.96 482.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15775,10 +15949,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "02e4ba18-4f5b-5a35-b8bc-cf3c77bb7b0d"))
+		(pin "1" (uuid "74a7896f-d9fd-5380-ab26-60fdb232c9e6"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR057") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR058") (unit 1))
 			)
 		)
 	)
@@ -15879,8 +16053,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b1526c42-2a8f-508c-9e97-d280ccd12d12")
-		(property "Reference" "#PWR058"
+		(uuid "b86ffd00-7781-5256-bbe5-4e27086593e8")
+		(property "Reference" "#PWR059"
 			(at 228.6 473.71 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15924,10 +16098,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "74a7896f-d9fd-5380-ab26-60fdb232c9e6"))
+		(pin "1" (uuid "a9709dc8-9596-5f69-b780-9fbe5d3a4864"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR058") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR059") (unit 1))
 			)
 		)
 	)
@@ -15946,8 +16120,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b86ffd00-7781-5256-bbe5-4e27086593e8")
-		(property "Reference" "#PWR059"
+		(uuid "5df89ba1-3711-505f-9a6f-ce7db12daa71")
+		(property "Reference" "#PWR060"
 			(at 228.6 486.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15991,10 +16165,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "a9709dc8-9596-5f69-b780-9fbe5d3a4864"))
+		(pin "1" (uuid "1d909ed1-64c2-5857-b400-00f5aeabe971"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR059") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR060") (unit 1))
 			)
 		)
 	)
@@ -16200,8 +16374,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5df89ba1-3711-505f-9a6f-ce7db12daa71")
-		(property "Reference" "#PWR060"
+		(uuid "0bdb2c5b-4fbc-5378-bfd1-6a102ea7c4f0")
+		(property "Reference" "#PWR061"
 			(at 314.96 520.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16245,10 +16419,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "1d909ed1-64c2-5857-b400-00f5aeabe971"))
+		(pin "1" (uuid "52a6a08e-f76f-5e06-b79d-432647d13157"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR060") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR061") (unit 1))
 			)
 		)
 	)
@@ -16280,8 +16454,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0bdb2c5b-4fbc-5378-bfd1-6a102ea7c4f0")
-		(property "Reference" "#PWR061"
+		(uuid "9060bdac-0adf-5c4d-afc6-31906f515d7a")
+		(property "Reference" "#PWR062"
 			(at 302.26 497.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16325,10 +16499,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "52a6a08e-f76f-5e06-b79d-432647d13157"))
+		(pin "1" (uuid "ee73c1ab-d1d0-5b6a-acca-ff26da85efec"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR061") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR062") (unit 1))
 			)
 		)
 	)
@@ -16412,8 +16586,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9060bdac-0adf-5c4d-afc6-31906f515d7a")
-		(property "Reference" "#PWR062"
+		(uuid "0307fee9-0113-5375-bde6-d7d8121d5b09")
+		(property "Reference" "#PWR063"
 			(at 314.96 482.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16457,10 +16631,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "ee73c1ab-d1d0-5b6a-acca-ff26da85efec"))
+		(pin "1" (uuid "82ba25f4-030b-5c2a-9fd2-f2ed491194b1"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR062") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR063") (unit 1))
 			)
 		)
 	)
@@ -16561,8 +16735,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0307fee9-0113-5375-bde6-d7d8121d5b09")
-		(property "Reference" "#PWR063"
+		(uuid "60159e16-c3ec-5b39-bea3-5b32fbe7f881")
+		(property "Reference" "#PWR064"
 			(at 355.6 473.71 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16606,10 +16780,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "82ba25f4-030b-5c2a-9fd2-f2ed491194b1"))
+		(pin "1" (uuid "268abf1a-1bad-5d8a-a25d-c4bf9a728df2"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR063") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR064") (unit 1))
 			)
 		)
 	)
@@ -16628,8 +16802,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "60159e16-c3ec-5b39-bea3-5b32fbe7f881")
-		(property "Reference" "#PWR064"
+		(uuid "675fe838-06c2-55db-85d2-fbdc32b70f1e")
+		(property "Reference" "#PWR065"
 			(at 355.6 486.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16673,10 +16847,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "268abf1a-1bad-5d8a-a25d-c4bf9a728df2"))
+		(pin "1" (uuid "09190553-4559-599c-9d22-da940ae1993c"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR064") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR065") (unit 1))
 			)
 		)
 	)
@@ -16810,8 +16984,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "675fe838-06c2-55db-85d2-fbdc32b70f1e")
-		(property "Reference" "#PWR065"
+		(uuid "bbb03f35-ca46-58d6-aaed-45a38efeda27")
+		(property "Reference" "#PWR066"
 			(at 441.96 520.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16855,10 +17029,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "09190553-4559-599c-9d22-da940ae1993c"))
+		(pin "1" (uuid "426abd4e-c82a-58d4-8bdc-7b28aa49e6dc"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR065") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR066") (unit 1))
 			)
 		)
 	)
@@ -16878,8 +17052,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bbb03f35-ca46-58d6-aaed-45a38efeda27")
-		(property "Reference" "#PWR066"
+		(uuid "1bc20d96-22dd-5aec-8afd-304b37758357")
+		(property "Reference" "#PWR067"
 			(at 429.26 497.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16923,10 +17097,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "426abd4e-c82a-58d4-8bdc-7b28aa49e6dc"))
+		(pin "1" (uuid "22390f13-3efa-5076-9262-21fd02dc9173"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR066") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR067") (unit 1))
 			)
 		)
 	)
@@ -17010,8 +17184,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1bc20d96-22dd-5aec-8afd-304b37758357")
-		(property "Reference" "#PWR067"
+		(uuid "e39d26fc-8f92-508a-812b-10694923c5fd")
+		(property "Reference" "#PWR068"
 			(at 441.96 482.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17055,10 +17229,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "22390f13-3efa-5076-9262-21fd02dc9173"))
+		(pin "1" (uuid "2b9ce705-5e92-5bc3-b6d6-814019ab9faa"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR067") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR068") (unit 1))
 			)
 		)
 	)
@@ -17159,8 +17333,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "e39d26fc-8f92-508a-812b-10694923c5fd")
-		(property "Reference" "#PWR068"
+		(uuid "9ff45d01-9f1f-50c6-957f-1777bfd9c14a")
+		(property "Reference" "#PWR069"
 			(at 482.6 473.71 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17204,10 +17378,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "2b9ce705-5e92-5bc3-b6d6-814019ab9faa"))
+		(pin "1" (uuid "42f39a49-e412-5e22-a8aa-1ddb396a807c"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR068") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR069") (unit 1))
 			)
 		)
 	)
@@ -17226,8 +17400,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9ff45d01-9f1f-50c6-957f-1777bfd9c14a")
-		(property "Reference" "#PWR069"
+		(uuid "9ab0992c-2c5b-5663-883c-b7cc9f84b3e8")
+		(property "Reference" "#PWR070"
 			(at 482.6 486.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17271,10 +17445,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "42f39a49-e412-5e22-a8aa-1ddb396a807c"))
+		(pin "1" (uuid "140a4595-2747-5d1e-85c0-ff6b311ae403"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR069") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR070") (unit 1))
 			)
 		)
 	)
@@ -17389,8 +17563,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9ab0992c-2c5b-5663-883c-b7cc9f84b3e8")
-		(property "Reference" "#PWR070"
+		(uuid "7593560a-546b-59b5-9cb8-2455808babff")
+		(property "Reference" "#PWR071"
 			(at 581.66 508 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17434,10 +17608,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "140a4595-2747-5d1e-85c0-ff6b311ae403"))
+		(pin "1" (uuid "de826965-ff4e-597b-95f4-d4daa10c609f"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR070") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR071") (unit 1))
 			)
 		)
 	)
@@ -17570,8 +17744,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fc3edcd4-13dd-5a24-97b0-91c257f956fd")
-		(property "Reference" "R19"
+		(uuid "774ea204-81c0-5256-918e-3dba0d907d92")
+		(property "Reference" "R20"
 			(at 561.1 514.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17634,11 +17808,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "66d713a5-18f5-5204-9f92-46eb58bf9872"))
-		(pin "2" (uuid "27343034-682f-5915-9d40-bf2a1ca36f6d"))
+		(pin "1" (uuid "f83ff9b3-c96e-5697-8fb0-90fe0e8a9a2f"))
+		(pin "2" (uuid "eb3a3c97-830c-5a3c-ab21-2391b543b567"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R19") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R20") (unit 1))
 			)
 		)
 	)
@@ -17670,8 +17844,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7593560a-546b-59b5-9cb8-2455808babff")
-		(property "Reference" "#PWR071"
+		(uuid "7149e80a-1773-5acb-a6f4-40300b4da082")
+		(property "Reference" "#PWR072"
 			(at 558.8 521.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17715,10 +17889,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "de826965-ff4e-597b-95f4-d4daa10c609f"))
+		(pin "1" (uuid "5141b077-4b91-520d-b3d9-5436032443b0"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR071") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR072") (unit 1))
 			)
 		)
 	)
@@ -17732,8 +17906,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "774ea204-81c0-5256-918e-3dba0d907d92")
-		(property "Reference" "R20"
+		(uuid "b32d9d23-9452-5890-970e-c7b10156aa1a")
+		(property "Reference" "R21"
 			(at 632.22 473.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17796,11 +17970,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "f83ff9b3-c96e-5697-8fb0-90fe0e8a9a2f"))
-		(pin "2" (uuid "eb3a3c97-830c-5a3c-ab21-2391b543b567"))
+		(pin "1" (uuid "701edfce-a0d1-5f9b-b7cd-1f2a27707f20"))
+		(pin "2" (uuid "3cad5b12-34ee-51b0-8ef9-4d2fa71aaa29"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R20") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R21") (unit 1))
 			)
 		)
 	)
@@ -17819,8 +17993,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7149e80a-1773-5acb-a6f4-40300b4da082")
-		(property "Reference" "#PWR072"
+		(uuid "bdbb7155-3531-5570-8ab4-a28dbdc27fd5")
+		(property "Reference" "#PWR073"
 			(at 629.92 468.63 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17864,10 +18038,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "5141b077-4b91-520d-b3d9-5436032443b0"))
+		(pin "1" (uuid "ca17d53a-3bd8-53ea-ae9f-fb32e54aebd4"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR072") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR073") (unit 1))
 			)
 		)
 	)
@@ -18014,8 +18188,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bdbb7155-3531-5570-8ab4-a28dbdc27fd5")
-		(property "Reference" "#PWR073"
+		(uuid "bf2061fd-173c-58b4-8259-7d467c44ac8a")
+		(property "Reference" "#PWR074"
 			(at 60.96 398.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18059,10 +18233,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "ca17d53a-3bd8-53ea-ae9f-fb32e54aebd4"))
+		(pin "1" (uuid "b0c0bfa0-cd1f-58e5-9b81-9a6956e632e4"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR073") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR074") (unit 1))
 			)
 		)
 	)
@@ -18120,8 +18294,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bf2061fd-173c-58b4-8259-7d467c44ac8a")
-		(property "Reference" "#PWR074"
+		(uuid "c3a29696-be11-53ee-94e8-f740af347cf5")
+		(property "Reference" "#PWR075"
 			(at 60.96 363.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18165,10 +18339,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "b0c0bfa0-cd1f-58e5-9b81-9a6956e632e4"))
+		(pin "1" (uuid "380aba09-ba61-5170-923d-4f60ca54684e"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR074") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR075") (unit 1))
 			)
 		)
 	)
@@ -18269,8 +18443,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c3a29696-be11-53ee-94e8-f740af347cf5")
-		(property "Reference" "#PWR075"
+		(uuid "7828b155-ca46-5bf3-b073-2867515fda55")
+		(property "Reference" "#PWR076"
 			(at 96.52 344.17 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18314,10 +18488,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "380aba09-ba61-5170-923d-4f60ca54684e"))
+		(pin "1" (uuid "ac4af895-e2c3-530e-8697-fa5918de68a3"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR075") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR076") (unit 1))
 			)
 		)
 	)
@@ -18336,8 +18510,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "7828b155-ca46-5bf3-b073-2867515fda55")
-		(property "Reference" "#PWR076"
+		(uuid "65d266e6-fac1-569c-9370-db32ecb5b63b")
+		(property "Reference" "#PWR077"
 			(at 96.52 356.87 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18381,10 +18555,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "ac4af895-e2c3-530e-8697-fa5918de68a3"))
+		(pin "1" (uuid "2bf02da0-6af5-564a-83e2-b233b3ed15e0"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR076") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR077") (unit 1))
 			)
 		)
 	)
@@ -18398,8 +18572,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b32d9d23-9452-5890-970e-c7b10156aa1a")
-		(property "Reference" "R21"
+		(uuid "8184e03b-293a-576b-8051-8d1578401b6b")
+		(property "Reference" "R22"
 			(at 27.7 354.3 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18462,11 +18636,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "701edfce-a0d1-5f9b-b7cd-1f2a27707f20"))
-		(pin "2" (uuid "3cad5b12-34ee-51b0-8ef9-4d2fa71aaa29"))
+		(pin "1" (uuid "e9a520bc-919c-5992-9cc6-b3b86ee57fb5"))
+		(pin "2" (uuid "3d237cc3-a6be-5fc4-9b52-6b9c7e66e04e"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R21") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R22") (unit 1))
 			)
 		)
 	)
@@ -18485,8 +18659,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "65d266e6-fac1-569c-9370-db32ecb5b63b")
-		(property "Reference" "#PWR077"
+		(uuid "824eea2b-de7a-54e0-9756-602f9d2eb1aa")
+		(property "Reference" "#PWR078"
 			(at 25.4 349.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18530,10 +18704,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "2bf02da0-6af5-564a-83e2-b233b3ed15e0"))
+		(pin "1" (uuid "938a5fa6-8c63-5997-b8ae-e1bb15411b91"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR077") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR078") (unit 1))
 			)
 		)
 	)
@@ -18745,8 +18919,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "824eea2b-de7a-54e0-9756-602f9d2eb1aa")
-		(property "Reference" "#PWR078"
+		(uuid "daa8ae9f-80c3-5999-929d-d8d94ee4c7d8")
+		(property "Reference" "#PWR079"
 			(at 457.2 386.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18790,10 +18964,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "938a5fa6-8c63-5997-b8ae-e1bb15411b91"))
+		(pin "1" (uuid "f6326dea-8130-56c3-902a-a83802220a04"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR078") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR079") (unit 1))
 			)
 		)
 	)
@@ -18963,8 +19137,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "daa8ae9f-80c3-5999-929d-d8d94ee4c7d8")
-		(property "Reference" "#PWR079"
+		(uuid "5bc706c4-f178-5693-a229-b61aa1322fde")
+		(property "Reference" "#PWR080"
 			(at 558.8 386.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19008,10 +19182,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "f6326dea-8130-56c3-902a-a83802220a04"))
+		(pin "1" (uuid "815717be-cb49-5232-8c85-9ea161bc50b0"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR079") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR080") (unit 1))
 			)
 		)
 	)
@@ -19030,8 +19204,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5bc706c4-f178-5693-a229-b61aa1322fde")
-		(property "Reference" "#PWR080"
+		(uuid "318ff5fb-e930-5d98-b459-a17335ea5793")
+		(property "Reference" "#PWR081"
 			(at 558.8 383.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19075,10 +19249,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "815717be-cb49-5232-8c85-9ea161bc50b0"))
+		(pin "1" (uuid "0f02768f-37a3-5aae-9fa2-464764583e9f"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR080") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR081") (unit 1))
 			)
 		)
 	)
@@ -19233,8 +19407,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "318ff5fb-e930-5d98-b459-a17335ea5793")
-		(property "Reference" "#PWR081"
+		(uuid "cafe0477-54db-560e-a7ac-fce732d4dec9")
+		(property "Reference" "#PWR082"
 			(at 660.4 383.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19278,10 +19452,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "0f02768f-37a3-5aae-9fa2-464764583e9f"))
+		(pin "1" (uuid "dda3ef70-4534-52d2-a5f6-ed52d583d8a7"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR081") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR082") (unit 1))
 			)
 		)
 	)
@@ -19300,8 +19474,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "cafe0477-54db-560e-a7ac-fce732d4dec9")
-		(property "Reference" "#PWR082"
+		(uuid "816fddfb-1264-5f48-950b-5e7c969bdeda")
+		(property "Reference" "#PWR083"
 			(at 660.4 381 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19345,10 +19519,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "dda3ef70-4534-52d2-a5f6-ed52d583d8a7"))
+		(pin "1" (uuid "36d6b9bc-1a72-5a5f-9a1e-c301ef1b2540"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR082") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR083") (unit 1))
 			)
 		)
 	)
@@ -19388,8 +19562,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8184e03b-293a-576b-8051-8d1578401b6b")
-		(property "Reference" "R22"
+		(uuid "0ede3dd9-a426-5947-9056-d4e308e0fdcb")
+		(property "Reference" "R23"
 			(at 703.58 408.28 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19450,11 +19624,11 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "e9a520bc-919c-5992-9cc6-b3b86ee57fb5"))
-		(pin "2" (uuid "3d237cc3-a6be-5fc4-9b52-6b9c7e66e04e"))
+		(pin "1" (uuid "4835acd2-bfb7-542b-92e8-1a2201bf6cc3"))
+		(pin "2" (uuid "3dcf9e7b-0667-5a8d-9ce5-d7abc9cdc106"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R22") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "R23") (unit 1))
 			)
 		)
 	)
@@ -19579,8 +19753,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "816fddfb-1264-5f48-950b-5e7c969bdeda")
-		(property "Reference" "#PWR083"
+		(uuid "2ba94394-b606-5b46-9f28-70da94696602")
+		(property "Reference" "#PWR084"
 			(at 735.33 411.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19624,10 +19798,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "36d6b9bc-1a72-5a5f-9a1e-c301ef1b2540"))
+		(pin "1" (uuid "70de05a7-08f6-524a-9857-8793bbb82b18"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR083") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR084") (unit 1))
 			)
 		)
 	)
@@ -19719,8 +19893,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2ba94394-b606-5b46-9f28-70da94696602")
-		(property "Reference" "#PWR084"
+		(uuid "8a1640fd-ed41-562f-8f86-16ada0137d87")
+		(property "Reference" "#PWR085"
 			(at 434.34 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19764,10 +19938,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "70de05a7-08f6-524a-9857-8793bbb82b18"))
+		(pin "1" (uuid "15ea3ea5-193a-55ec-85d4-563a0b54d8ec"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR084") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR085") (unit 1))
 			)
 		)
 	)
@@ -19849,8 +20023,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8a1640fd-ed41-562f-8f86-16ada0137d87")
-		(property "Reference" "#PWR085"
+		(uuid "c9e35e88-4b72-5ad9-87bc-787701de38a2")
+		(property "Reference" "#PWR086"
 			(at 434.34 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19894,10 +20068,10 @@
 				(hide yes)
 			)
 		)
-		(pin "1" (uuid "15ea3ea5-193a-55ec-85d4-563a0b54d8ec"))
+		(pin "1" (uuid "7348c2af-f6d6-54bd-8145-ea9a08a72d9a"))
 		(instances
 			(project "nes-esp32-tetris"
-				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR085") (unit 1))
+				(path "/850b656a-5e62-5f84-b642-5ad245a9ab0c" (reference "#PWR086") (unit 1))
 			)
 		)
 	)
@@ -20163,14 +20337,14 @@
 		)
 		(uuid "2b53c146-1ae8-56a9-bfd4-0d0c129f7d94")
 	)
-	(text "MAPPER PINS (U5)\n37 GCLK1  M2\n38 OE1    ROMSEL_N\n39 GCLR   CPU_RW\n40 OE2    PPU_WR_N\n 2 IO2    PPU_A10\n 3 IO3    PPU_A11\n 5 IO5    PPU_A12\n 6 IO6    CHR_A12\n 8 IO8    CHR_A13\n10 IO10   CHR_A14\n11 IO11   CHR_WE_N\n12 IO12   CIRAM_A10\n13 IO13   SLOT0\n14 IO14   SLOT1\n15 IO15   SLOT2\n18 IO18   SLOT3\n19 IO19   CPU_D0\n20 IO20   CPU_D1\n21 IO21   CPU_D7\n22 IO22   CPU_A13\n23 IO23   CPU_A14\n25 IO25   PRG_OE_N\n27 IO27   PRG_WE_N\n28 IO28   LINK_SCK5\n30 IO30   LINK_MOSI5\n31 IO31   LINK_CS5\n33 IO33   LINK_MISO\n34 IO34   LINK_READY\n35 IO35   LINK_ATTN\n42 IO42   CPLD_AUX5\n 1 TDI    JTAG_TDI\n 7 TMS    JTAG_TMS\n26 TCK    JTAG_TCK\n32 TDO    JTAG_TDO5"
+	(text "MAPPER PINS (U5)\n37 GCLK1  M2\n38 OE1    ROMSEL_N\n39 GCLR   CPU_RW\n40 OE2    PPU_WR_N\n 2 IO2    PPU_A10\n 3 IO3    PPU_A11\n 5 IO5    PPU_A12\n 6 IO6    CHR_A12\n 8 IO8    CHR_A13\n10 IO10   CHR_A14\n11 IO11   CHR_WE_N\n12 IO12   CIRAM_A10\n13 IO13   SLOT0\n14 IO14   SLOT1\n15 IO15   SLOT2\n18 IO18   SLOT3\n19 IO19   CPU_D0\n20 IO20   CPU_D1\n21 IO21   CPU_D7\n22 IO22   CPU_A13\n23 IO23   CPU_A14\n25 IO25   PRG_OE_N\n27 IO27   PRG_WE_N\n28 IO28   LINK_SCK5\n30 IO30   LINK_MOSI5\n31 IO31   LINK_CS5\n33 IO33   LINK_MISO\n34 IO34   LINK_READY\n35 IO35   LINK_ATTN\n42 IO42   CPLD_AUX5\n43 IO43   CPU_D2\n 1 TDI    JTAG_TDI\n 7 TMS    JTAG_TMS\n26 TCK    JTAG_TCK\n32 TDO    JTAG_TDO5"
 		(exclude_from_sim no)
 		(at 680 280 0)
 		(effects
 			(font (size 1.8 1.8))
 			(justify left bottom)
 		)
-		(uuid "3a191e29-3abe-5267-9d4b-d73bd9db51e2")
+		(uuid "d8fa5c09-0774-5d04-91c3-27362b026e57")
 	)
 	(sheet_instances
 		(path "/" (page "1"))

@@ -1,0 +1,18 @@
+Qty,References,Value,Footprint,Part,Source,Note
+5,C1 C2 C4 C13 C14,10u,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,CL21A106KOQNNNG,inventory,C1: Next to the +5V contact.
+2,C3 C5,100u,C_1210_3225Metric_Pad1.33x2.70mm_HandSolder,1210 100uF 16V,inventory,C5: Holds the rail up during radio bursts.
+12,C6 C7 C8 C9 C10 C11 C12 C15 C16 C17 C18 C19,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,KGM21KR51H104KU,inventory,
+1,D1,1N5819,D_SOD-123,1N5819 SOD-123,inventory,Power from the serial adapter on the bench; blocks the console's 5 V from flowing back into the adapter
+1,D2,green,LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder,1206 LED green,inventory,Status
+1,Q1,2N7002,SOT-23,2N7002,inventory,
+1,R1,1R,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,RNCP1206FTD1R00,inventory,With the capacitors behind it: keeps the current steps of the radio off the 5 V rail of the console
+2,R2 R14,10k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,,common value,"R2: Keeps the program flash deselected on the bench, where nothing drives the CPU bus. M2 is held low there by its sense divider, so the mapper keeps its power-on state. R14: High values: the CPU drives M2 only weakly."
+14,R3 R4 R5 R7 R9 R11 R13 R16 R17 R18 R19 R20 R21 R22,1k,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,CRG0603F1K0,inventory,"R3: Keeps the JTAG clock quiet when nothing drives it. R4: No take-over request while the ESP32 starts. R5: EN pull-up; with the 10u capacitor gives a 10 ms power-on delay. R16: Spare line between mapper and ESP32, direction not fixed yet. R17 R18 R19: Limits the current into the ESP32 when a 5 V programmer drives J3. R21: Shift register outputs off by default."
+5,R6 R8 R10 R12 R23,470,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,ERJ-3GEYJ471V,inventory,
+1,R15,22k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,,common value,
+1,U1,ESP32-WROOM-32E,ESP32-WROOM-32E_TightCourtyard,ESP32-WROOM-32E,inventory,Any ESP32-WROOM-32 fits. Antenna at the top edge; no copper below it.
+1,U2,AP2115M-3.3,SOIC-8_3.9x4.9mm_P1.27mm,AP2115M-3.3TRG1,inventory,
+2,U3 U4,SST39SF040,PLCC-32_11.4x14.0mm_P1.27mm,SST39SF040-70-4C-NHE,buy,"5 V parallel flash, 512 KB = 16 slots of 32 KB. SST39SF010A (4 slots) fits too. Check the exact order code: some are discontinued."
+1,U5,ATF1504AS-10AU44,TQFP-44_10x10mm_P0.8mm,ATF1504AS-10AU44,buy,"5 V CPLD, 64 macrocells. Programmed through J3. Pin 44 is free."
+1,U6,ATtiny13A,SOIC-8_3.9x4.9mm_P1.27mm,ATTINY13A-SSU,buy,"Runs krikzz' avrciczz (multi-region). Not needed in a top-loader. Fuses: external clock, 0 ms start-up."
+4,U7 U8 U9 U10,74HCT595,SOIC-16_3.9x9.9mm_P1.27mm,74HCT595D,buy,Must be HCT: the HC type does not accept 3.3 V inputs at a 5 V supply

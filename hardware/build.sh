@@ -1,13 +1,12 @@
 #!/bin/sh
 # Regenerate everything in this folder from gen/geometry.py and gen/design.py.
 #
-#   ./build.sh            schematic, board (placed and autorouted), BOM, cover
+#   ./build.sh            schematic, board (placed and autorouted), BOM
 #   ./build.sh sch        schematic and symbol library only
 #   ./build.sh pcb        footprints, placement, autorouting, design rule check
-#   ./build.sh cover      FreeCAD cover (uses the board as it is now)
 #   ./build.sh bom        bill of materials
 #
-# Needs KiCad 10 (kicad-cli and its Python module) and FreeCAD for the cover.
+# Needs KiCad 10 (kicad-cli and its Python module).
 # Autorouting uses fastroute (fetched into .cache on first use), takes a couple
 # of minutes and overwrites any routing done by hand in kicad/nes-esp32-tetris.kicad_pcb.
 set -eu
@@ -49,8 +48,15 @@ if want pcb; then
     python3 gen_lib.py
     python3 gen_pcb.py place
     ./route.sh
-    kicad-cli pcb drc --severity-all --format report -o "$CACHE/drc.rpt" \
-        "$KICAD/$NAME.kicad_pcb" > /dev/null
+    drc() {
+        kicad-cli pcb drc --severity-all --format report -o "$CACHE/drc.rpt" \
+            "$KICAD/$NAME.kicad_pcb" > /dev/null
+    }
+    drc
+    if grep -q '^\[starved_thermal\]' "$CACHE/drc.rpt"; then
+        python3 gen_pcb.py relieve "$CACHE/drc.rpt"
+        drc
+    fi
     summarise "$CACHE/drc.rpt"
     if grep -q '^\[unconnected_items\]' "$CACHE/drc.rpt"; then
         echo "the autorouter left connections open, see $CACHE/drc.rpt" >&2
@@ -63,19 +69,4 @@ if want bom; then
     python3 gen_bom.py
 fi
 
-if want cover; then
-    echo "== cover"
-    # The board as a solid, with the origin on the on/off key like geometry.py.
-    kicad-cli pcb export step --user-origin 40x90mm --subst-models --no-dnp -f \
-        -o "$CACHE/board.step" "$KICAD/$NAME.kicad_pcb" > /dev/null
-    export GEN_DIR="$GEN" PCB_STEP="$CACHE/board.step"
-    freecadcmd gen_cover.py 2>&1 | grep -E '^(---|  |wrote)' || true
-    test -s "$HERE/cover/$NAME-cover.stl"
-    # Second run inside the GUI (on a virtual display) so that the file also
-    # stores colours and the camera, and to render the preview pictures.
-    if command -v xvfb-run > /dev/null && command -v freecad > /dev/null; then
-        COVER_PNG="$HERE/cover/preview" xvfb-run -a freecad gen_cover.py > /dev/null 2>&1 \
-            || echo "GUI pass failed; the model is fine, it only lacks colours" >&2
-    fi
-fi
 echo "done"

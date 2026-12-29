@@ -141,7 +141,7 @@ SX, SY = 449.58, 55.88
 TEXTS.append((SX - 10.16, SY - 22.86,
               "POWER  5 V from the console; 3.3 V for the ESP32 behind a 1 ohm / 100 uF filter",
               2.5))
-C("10u", "+5V", "GND", (-46.2, 9.0), 90, (SX, SY + 2 * M),
+C("10u", "+5V", "GND", (-46.6, 13.6), 90, (SX, SY + 2 * M),
   note="Next to the +5V contact")
 R("1R", "+5V", "VLDO", (-11.0, 51.0), 0, (SX + 10 * M, SY - 2 * M), 90, big=True,
   src=INV, mpn="RNCP1206FTD1R00",
@@ -157,7 +157,7 @@ C("10u", "+3V3", "GND", (-5.4, 46.0), 90, (SX + 44 * M, SY + 2 * M))
 C("100u", "+3V3", "GND", (-19.0, 40.2), 0, (SX + 50 * M, SY + 2 * M), fp=FP_C1210,
   mpn="1210 100uF 16V", note="Holds the rail up during radio bursts")
 add("D1", "1N5819", "Device:D_Schottky", FP_SOD123, {1: "+5V", 2: "PROG_5V"},
-    (44.5, 56.0), 90, (SX + 62 * M, SY - 2 * M), 0, mpn="1N5819 SOD-123",
+    (46.6, 54.8), 90, (SX + 62 * M, SY - 2 * M), 0, mpn="1N5819 SOD-123",
     note="Power from the serial adapter on the bench; blocks the console's 5 V "
          "from flowing back into the adapter")
 
@@ -180,6 +180,9 @@ prg.update({"CE": "ROMSEL_N", "OE": "PRG_OE_N", "PGM": "PRG_WE_N", "VCC": "+5V",
 add("U3", "SST39SF040", "Memory_Flash:SST39SF040", FP_PLCC32, by_name(FLASH, prg),
     (28.0, 15.0), 0, (FX, FY), src=BUY, mpn="SST39SF040-70-4C-NHE", note=FLASH_NOTE)
 C("100n", "+5V", "GND", (19.0, 25.2), 0, (FX + 22 * M, FY - 10 * M))
+R("10k", "+5V", "ROMSEL_N", (15.6, 29.4), 0, (FX + 30 * M, FY - 10 * M), 0, big=True,
+  note="Keeps the program flash deselected on the bench, where nothing drives the CPU bus. "
+       "M2 is held low there by its sense divider, so the mapper keeps its power-on state.")
 
 GX, GY = 220.98, 246.38
 TEXTS.append((GX - 30.48, GY - 40.64,
@@ -209,7 +212,7 @@ CPLD_PINS = {
     "IO19": "CPU_D0", "IO20": "CPU_D1", "IO21": "CPU_D7", "IO22": "CPU_A13",
     "IO23": "CPU_A14", "IO25": "PRG_OE_N", "IO27": "PRG_WE_N",
     "IO28": "LINK_SCK5", "IO30": "LINK_MOSI5", "IO31": "LINK_CS5", "IO33": "LINK_MISO",
-    "IO34": "LINK_READY", "IO35": "LINK_ATTN", "IO42": "CPLD_AUX5",
+    "IO34": "LINK_READY", "IO35": "LINK_ATTN", "IO42": "CPLD_AUX5", "IO43": "CPU_D2",
     "TDI": "JTAG_TDI", "TMS": "JTAG_TMS", "TCK": "JTAG_TCK", "TDO": "JTAG_TDO5",
     "VCC": "+5V", "GND": "GND",
 }
@@ -219,7 +222,7 @@ TEXTS.append((KX - 45.72, KY - 50.8,
               "register and the link to the ESP32", 2.5))
 add("U5", "ATF1504AS-10AU44", "CPLD_Microchip:ATF1504AS-xAx44", FP_TQFP44,
     by_name(CPLD_IO, CPLD_PINS), (2.0, 19.0), 0, (KX, KY), src=BUY, mpn="ATF1504AS-10AU44",
-    note="5 V CPLD, 64 macrocells. Programmed through J3. Pins 43 and 44 are free.")
+    note="5 V CPLD, 64 macrocells. Programmed through J3. Pin 44 is free.")
 for _i, _pos in enumerate([(-6.8, 26.6), (10.8, 26.6), (-6.8, 11.4), (10.8, 11.4)]):
     C("100n", "+5V", "GND", _pos, 0, (KX + (28 + 6 * _i) * M, KY - 14 * M))
 R("1k", "JTAG_TCK", "GND", (13.4, 16.0), 90, (KX + 28 * M, KY + 12 * M), 0,
