@@ -108,8 +108,8 @@ loader. (The Reset button does not: the cartridge cannot see it, so it restarts 
 
 ### 5.3 Power and interference
 - The ESP32-S3 module peaks at 355 mA at 3.3 V on Wi-Fi, and 187 mA on BLE at 0 dBm (datasheet).
-  The board has an ESP32-WROOM-32E, the module in the inventory; I took these figures as the estimate
-  for it too and have not looked up its own.
+  The board has an ESP32-WROOM-32E, the module in the inventory: 379 mA on Wi-Fi, no figure for Bluetooth.
+  The budget of the whole cartridge is in [design.md](design.md#power).
 - An informal [NESdev estimate](https://nesdev.nes.science/f9/t15841.xhtml) leaves about 600 mA at 5 V for a cartridge.
 - Filtering covers noise conducted through the 5 V line. It does not cover radio energy picked up
   directly by the video circuit. Layout and low transmit power help with that.

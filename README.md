@@ -75,9 +75,10 @@ Full component list: [hardware/bom.csv](hardware/bom.csv).
 
 ### What is verified in simulation
 
-- **Loader (`loader/sim`):** Commands and refusals, full image writes across PRG and CHR flash, booting without the ESP32, a floating `READY` line, slot persistence across power cycles, record-sector rollover, flash write failure, and 300 random-moment take-overs (150 on a stand-in game avoiding `$FFD0-$FFF9` with 0 retries; 150 on one spending four-fifths of its time there with 18 retries and 0 failures).
-- **CPLD (`hardware/cpld`):** Directed Verilog test bench plus a ~1 million CPU cycle bus trace replay from the loader simulation with 0 register mismatches against the Python model.
+- **Loader (`loader/sim`):** Commands and refusals, full image writes across PRG and CHR flash, booting without the ESP32, a floating `READY` line, slot persistence across power cycles, record-sector rollover, flash write failure, and 300 random-moment take-overs (150 on a stand-in game avoiding `$FFD0-$FFF9` with 0 retries; 150 on one spending four-fifths of its time there with 13 retries and 0 failures), and 80 power cuts and Resets in the middle of a write (nothing lost).
+- **CPLD (`hardware/cpld`):** Directed Verilog test bench plus a ~1 million CPU cycle bus trace replay from the loader simulation with 0 register mismatches against the Python model, for the source and for the fuse map read back.
 - **Firmware (`firmware/tests`):** Host tests against a model of the loader and flash chips.
+- **On GitHub:** these tests run after every push ([cartridge.yml](.github/workflows/cartridge.yml)).
 - **PCB (`hardware`):** Generated KiCad schematic and board pass ERC/DRC with 0 errors and 0 unconnected nets.
 
 ### Open work before ordering boards
@@ -87,6 +88,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 - **Program a CPLD:** the JTAG file `hardware/cpld/mapper.svf` exists and the ESP32 firmware can play it, but only a model of the chip has seen it.
 - **Emulate the loader with real ROMs** in an NES emulator that models real CPU/PPU timing, rather than the bus-access stand-in in `loader/sim`.
 - **Verify CHR flash writes through PPU `$2007`** on real hardware, and verify `/ROMSEL` against `M2` timing.
+- **Measure the current:** by the data sheets the cartridge takes about 225 mA from the console, 390 mA at worst ([power budget](docs/design.md#power)).
 - **Check mechanical fit:** component heights (ESP32 module and PLCC flash) inside a cartridge shell, and which side of the board faces the label.
 - **Minor hardware/software items:** try the [app](app/) (Android and iPhone) against a real cartridge, and the [access code](docs/ble-protocol.md#the-code) on a real ESP32.
 

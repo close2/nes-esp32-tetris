@@ -20,7 +20,7 @@ game when the console is switched on, and it writes the flash chips with what th
 
 What the tests cover: commands and their refusals, a whole image in both chips, start, power-on
 without the ESP32, a floating READY line, a second image, selection that survives power-off, the record
-sector filling up, a flash chip that fails, and 300 take-overs at random moments of the running game.
+sector filling up, a flash chip that fails, 40 power cuts and 40 Resets while an image is written, and 300 take-overs at random moments of the running game.
 
 What they do not cover: the model runs whole instructions, so the mapper sees the bus accesses but not the CPU's dummy cycles; its PPU is only the
 register interface; and the game is a stand-in. The loader has not run on an NES or in an NES emulator.
