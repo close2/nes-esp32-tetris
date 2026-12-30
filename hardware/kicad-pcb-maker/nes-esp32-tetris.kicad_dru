@@ -1,0 +1,2 @@
+(version 1)
+(rule "pcb-maker min_track_width Power" (condition "A.hasNetclass('Power')") (constraint track_width (min 0.3mm)))

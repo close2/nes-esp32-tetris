@@ -18,6 +18,7 @@ State of the checks: schematic 0 errors, netlist equal to `design.py`, board 0 e
 |---|---|
 | `nes-esp32-tetris-schematic.pdf` | schematic |
 | `kicad/` | KiCad project |
+| `kicad-pcb-maker/` | trial: the same circuit laid out by another tool, with a comparison; not the board of this project |
 | `bom.csv` | bill of materials, with what is not in the inventory |
 | `cpld/` | the logic for the CPLD, see [cpld/README.md](cpld/README.md) |
 
