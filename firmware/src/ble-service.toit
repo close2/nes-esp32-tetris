@@ -17,6 +17,7 @@ import monitor
 import .access
 import .manager
 import .store
+import .visitors
 
 SERVICE-UUID ::= "6e657300-7465-7472-6973-657370333200"
 /** Read, notify: what the cartridge does right now, and how the last command ended. */
@@ -133,6 +134,7 @@ class BleService:
   records_/Records
   code_/AccessCode? := null
   sessions_/List ::= []  // Of Session_.
+  visitors_/Visitors ::= Visitors
   // The connection that sent the last BEGIN; only it may send data.
   uploader_/ble.Connection? := null
   manager_/Manager
@@ -186,6 +188,7 @@ class BleService:
             ble.DataBlock.name name,
           ])
         --name=name
+        --max-connections=Visitors.PLACES
     // Not earlier: the random numbers need Bluetooth to be on.
     code_ = AccessCode.load records_
     // The serial header is inside the cartridge, so who can read this can
@@ -194,6 +197,7 @@ class BleService:
     manager_.on-change = :: changed_.up
     task --background:: work_
     task --background:: notify_
+    task --background:: keep-place-free_
     log.info "bluetooth: advertising as $name"
     while true:
       connection/ble.Connection? := null
@@ -202,11 +206,26 @@ class BleService:
         sleep --ms=1000
         continue
       log.info "bluetooth: $connection.peer connected"
+      visitors_.add connection --now=now_
       task --background::
         connection.wait-closed
         sessions_.filter --in-place: it.connection != connection
+        visitors_.remove connection
         if uploader_ == connection: uploader_ = null
         connection.close
+
+  static now_ -> Duration:
+    return Duration --us=Time.monotonic-us
+
+  // Disconnects strangers who would keep everybody else out.
+  keep-place-free_ -> none:
+    while true:
+      sleep --ms=1000
+      connection/ble.Connection? := visitors_.who-leaves --now=now_
+      if connection:
+        log.info "bluetooth: $connection.peer has to leave"
+        // The task that waits for the end of the connection does the rest.
+        catch --trace: connection.disconnect
 
   status-bytes_ -> ByteArray:
     return commands_.status --last-op=last-op_ --result=result_ --count=count_
@@ -234,17 +253,21 @@ class BleService:
       return
     bytes := (session_ connection).open frame
     if not bytes: return
+    visitors_.trust connection
     if bytes[0] == BLE-CHECK: return
-    if bytes[0] == BLE-BEGIN: uploader_ = connection
-    // A second long command while one runs would only wait; refuse it instead.
+    // Commands wait while another one runs, but not many of them.
     if not jobs_.try-send bytes:
       log.warn "bluetooth: busy, command dropped"
+      return
+    if bytes[0] == BLE-BEGIN: uploader_ = connection
 
   on-data_ connection/ble.Connection bytes/ByteArray -> none:
     // The data is not signed: BEGIN is, and it has the SHA-256 of the file.
     if connection != uploader_: return
     exception := catch --unwind=(: it is not string): commands_.data bytes
-    if exception:
+    // The status shows the command that runs, if there is one. Then the app
+    // sees from the number of received bytes that something went wrong.
+    if exception and result_ != RESULT-RUNNING:
       last-op_ = BLE-BEGIN
       result_ = RESULT-FAILED
       changed_.up

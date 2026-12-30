@@ -28,6 +28,9 @@ interface Link:
   */
   exchange command/ByteArray --timeout/Duration -> ByteArray
 
+  /** Whether the mapper is in game mode: the loader is gone, a game has the console. */
+  game-runs -> bool
+
   close -> none
 
 /**
@@ -42,12 +45,17 @@ class SpiLink implements Link:
   target_/spi.Target
   ready_/gpio.Pin
   attention_/gpio.Pin
+  game_/gpio.Pin
   request_/bool := false
 
   /**
   $from-nes is the data line the NES drives, $to-nes the one the ESP32 drives.
+  $game is the input that is high while the mapper is in game mode. It stays
+    open when the link is closed.
   */
-  constructor --clock/int --from-nes/int --to-nes/int --cs/int --ready/int --attention/int:
+  constructor --clock/int --from-nes/int --to-nes/int --cs/int --ready/int --attention/int
+      --game/gpio.Pin:
+    game_ = game
     ready_ = gpio.Pin ready --output --value=0
     attention_ = gpio.Pin attention --output --value=0
     // No DMA: on the ESP32 a target with DMA cannot send and receive in the
@@ -76,6 +84,8 @@ class SpiLink implements Link:
     finally:
       ready_.set 0
     unreachable
+
+  game-runs -> bool: return game_.get == 1
 
   close -> none:
     target_.close

@@ -6,6 +6,7 @@ The [Toit](https://toitlang.org) program of the ESP32 on the cartridge.
 |---|---|
 | `src/main.toit` | start-up |
 | `src/ble-service.toit` | Bluetooth service, [protocol](../docs/ble-protocol.md) |
+| `src/visitors.toit` | who may stay connected when both places are taken |
 | `src/access.toit` | the code printed on the cartridge, and commands signed with it |
 | `src/manager.toit` | the requests: receive, commit, select, erase, verify |
 | `src/ines.toit` | reads iNES files and lays them out for a slot |

@@ -163,6 +163,12 @@ main args:
   expect-throw "the SVF file ends inside a statement": play "SIR 10 TDI (059)" chip
   expect-throw "an SVF statement has more bits than it says": play "SIR 10 TDI (459);" chip
 
+  // A file with a mistake further down does not reach the chip.
+  ["PIO (HLX);", "SDR 8 TDI (1g);", "SDR 8;", "SDR x TDI (0);", "SDR 8 TDO (0);", "RUNTEST x SEC;", "STATE PAUSE;"].do:
+    chip = FakeChip
+    expect-throw-any: play "SIR 10 TDI (280); SDR 10 TDI (1b9); $it" chip
+    expect-equals 0 chip.clocks
+
   // The real file.
   svf := file.read-contents args[0]
   chip = FakeChip
@@ -212,3 +218,6 @@ main args:
 
 sha bytes/ByteArray -> ByteArray:
   return sha256 bytes
+
+expect-throw-any [block]:
+  expect-not-null (catch block)

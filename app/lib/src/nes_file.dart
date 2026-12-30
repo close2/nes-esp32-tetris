@@ -41,7 +41,7 @@ class NesFile {
     }
     final prg = file[4] * 16 * 1024;
     final chr = file[5] * 8 * 1024;
-    final mapper = (file[6] >> 4) | (file[7] & 0xf0);
+    final mapper = _mapperOf(file);
     if (file[6] & 0x04 != 0) {
       throw const UnsuitableFile('Files with a trainer are not supported.');
     }
@@ -62,12 +62,27 @@ class NesFile {
       throw UnsuitableFile(
           'The game has ${chr ~/ 1024} KB of graphics. A slot holds at most 32 KB.');
     }
+    if (_isNes2(file) && file[9] != 0) {
+      throw const UnsuitableFile('The game is too large for a slot.');
+    }
     final size = headerSize + prg + chr;
     if (file.length < size) {
       throw const UnsuitableFile('The file is shorter than its header says.');
     }
     return NesFile._(
         Uint8List.sublistView(file, 0, size), prg, chr, mapper, file[6] & 0x02 != 0);
+  }
+
+  /// Whether the header is in the newer format NES 2.0.
+  static bool _isNes2(Uint8List file) => file[7] & 0x0c == 0x08;
+
+  static int _mapperOf(Uint8List file) {
+    final low = file[6] >> 4;
+    if (_isNes2(file)) return low | (file[7] & 0xf0) | ((file[8] & 0x0f) << 8);
+    // Old tools wrote their name into the header, from byte 7 on ("DiskDude!").
+    // The last four bytes are zero in a proper one.
+    final clean = file[7] & 0x0c == 0 && file.sublist(12, headerSize).every((b) => b == 0);
+    return clean ? low | (file[7] & 0xf0) : low;
   }
 
   /// The SHA-256 of [bytes], which the cartridge reports for the slot.

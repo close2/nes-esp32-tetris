@@ -129,6 +129,19 @@ void main() {
     expect(() => NesFile(makeRom().sublist(0, 2000)), throwsA(isA<UnsuitableFile>()));
   });
 
+  test('headers, as in firmware/tests/ines-test.toit', () {
+    // An old tool wrote its name over the bytes from 7 on.
+    expect(NesFile(makeRom()..setAll(7, 'DiskDude!'.codeUnits)).mapper, 1);
+    expect(() => NesFile(makeRom(mapper: 65)), throwsA(isA<UnsuitableFile>()));
+    // NES 2.0 has more bits for the mapper and the sizes.
+    Uint8List nes2(int byte8, int byte9) =>
+        makeRom()..setAll(7, [0x08, byte8, byte9, 0, 0, 1]);
+    expect(NesFile(nes2(0, 0)).mapper, 1);
+    expect(NesFile(nes2(0x50, 0)).mapper, 1);
+    expect(() => NesFile(nes2(0x01, 0)), throwsA(isA<UnsuitableFile>()));
+    expect(() => NesFile(nes2(0, 0x10)), throwsA(isA<UnsuitableFile>()));
+  });
+
   test('upload, describe, select, verify, erase', () async {
     await connect();
     expect(await cartridge.describeAll(), everyElement(isNull));

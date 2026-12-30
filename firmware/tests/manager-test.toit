@@ -126,6 +126,14 @@ main:
   upload manager tetris --slot=5
   expect-throw Cartridge.NO-ANSWER: manager.commit
   expect-throw Cartridge.NO-ANSWER: manager.select 1
+  // Nothing was written, so everything is described as before.
+  upload manager tetris --slot=7
+  expect-throw Cartridge.NO-ANSWER: manager.commit
+  expect-throw Cartridge.NO-ANSWER: manager.erase 7
+  expect-throw Cartridge.NO-ANSWER: manager.erase 1
+  expect-equals "Small" manager.directory[7].name
+  expect-equals "Other" manager.directory[1].name
+  expect-equals 7 manager.directory.selected
   loader.powered = true
   loader.attention false
 
@@ -168,4 +176,108 @@ main:
 
   manager.restart
   expect-equals 1 loader.running
+
+  test-selection-records
+  test-damaged-start
+  test-upload-among-other-requests
   print "ok"
+
+new-manager loader/FakeLoader --records/Records=MemoryRecords -> Manager:
+  return Manager --cartridge=(Cartridge loader) --staging=MemoryStaging --directory=(Directory records)
+
+// The loader and the ESP32 each remember the selected slot.
+test-selection-records:
+  loader := FakeLoader
+  manager := new-manager loader
+  upload manager (make-rom --seed=1) --slot=1
+  manager.commit
+  upload manager (make-rom --seed=2 --mapper=0) --slot=2
+  manager.commit
+  expect-equals 1 loader.selected
+
+  // The loader has another slot, as after a lost answer.
+  loader.select-raw 3 --control=0  // Flash slot 3 is image slot 2.
+  expect-equals 2 loader.selected
+  manager.verify 2
+  expect-equals 1 loader.selected
+  expect-equals 0x10 loader.selected-control
+  expect-equals 1 loader.running
+
+  // Equal records are not written again: that would wear out the flash.
+  selections := loader.selections
+  manager.restart
+  expect-equals selections loader.selections
+
+  // An ESP32 that knows nothing about the cartridge. It shows empty slots, so
+  // the console must not start one.
+  manager = new-manager loader
+  manager.restart
+  expect-equals 0 loader.selected
+  expect-null loader.running
+
+// The loader cannot report a damaged START, and must not keep the console.
+test-damaged-start:
+  loader := FakeLoader
+  manager := new-manager loader
+  upload manager make-rom --slot=1
+  loader.damaged-starts = 1
+  manager.commit
+  expect-equals 1 loader.running
+  loader.damaged-starts = 2
+  manager.restart
+  expect-equals 1 loader.running
+  loader.damaged-starts = 3
+  expect-throw Cartridge.NOT-STARTED: manager.restart
+  expect-null loader.running
+  manager.restart
+  expect-equals 1 loader.running
+
+test-upload-among-other-requests:
+  loader := FakeLoader
+  manager := new-manager loader
+  upload manager (make-rom --seed=1) --slot=1
+  manager.commit
+
+  rom := make-rom --seed=5
+  begin := :: manager.begin-upload --slot=2 --size=rom.size --sha256=(sha256 rom) --name="x"
+  half := rom.size / 2
+  begin.call
+  manager.receive --offset=0 rom[..half]
+  // Neither a request nor one that fails ends the reception.
+  manager.verify 1
+  expect-equals STATE-RECEIVING manager.state
+  expect-equals 50 manager.progress
+  manager.restart
+  manager.select 1
+  expect-throw "slot 9 is empty": manager.select 9
+  expect-equals STATE-RECEIVING manager.state
+  // Data that arrive while a request runs count, and do not hide its state.
+  arrived := false
+  manager.on-change = ::
+    if manager.state == STATE-VERIFYING and not arrived:
+      arrived = true
+      manager.receive --offset=half rom[half..]
+      expect-equals STATE-VERIFYING manager.state
+  manager.verify 1
+  manager.on-change = null
+  expect arrived
+  expect-equals STATE-RECEIVING manager.state
+  expect-equals rom.size manager.received
+  manager.commit
+  expect-equals STATE-IDLE manager.state
+  expect-bytes-equal (sha256 rom) (manager.verify 2)
+
+  // A wrong piece ends it, and so does a new upload that is refused.
+  begin.call
+  expect-throw "expected the bytes from 0, got 7": manager.receive --offset=7 rom[..9]
+  expect-equals STATE-IDLE manager.state
+  expect-throw "no upload was started": manager.receive --offset=0 rom[..9]
+  begin.call
+  expect-throw "slot 15 does not exist (1 to 14)":
+    manager.begin-upload --slot=15 --size=rom.size --sha256=(sha256 rom) --name="x"
+  expect-equals STATE-IDLE manager.state
+  expect-throw "no upload was started": manager.commit
+  // A commit that comes too early.
+  begin.call
+  expect-throw "only 0 of $rom.size bytes arrived": manager.commit
+  expect-equals STATE-IDLE manager.state

@@ -46,7 +46,7 @@ class Image:
 
   /**
   Reads the header of the file in $source and checks that the cartridge can
-    run it.
+    run it. The file must end with the character data.
 
   Throws a string that says what is wrong otherwise.
   */
@@ -57,7 +57,7 @@ class Image:
       throw "not an iNES file: wrong signature"
     prg-size = header[4] * 16 * 1024
     chr-size = header[5] * 8 * 1024
-    mapper = (header[6] >> 4) | (header[7] & 0xf0)
+    mapper = mapper-of_ header
     if header[6] & 0x04 != 0: throw "files with a trainer are not supported"
     if mapper != MAPPER-NROM and mapper != MAPPER-MMC1:
       throw "mapper $mapper is not supported (only 0 and 1)"
@@ -66,7 +66,23 @@ class Image:
     if chr-size == 0: throw "games with character RAM are not supported"
     if chr-size > SLOT-CHR-SIZE:
       throw "character size $(chr-size / 1024) KB is not supported (at most 32 KB)"
-    if source.size < HEADER-SIZE + prg-size + chr-size: throw "file is shorter than its header says"
+    // Byte 9 has the high bits of both sizes, but only in NES 2.0.
+    if is-nes-2_ header and header[9] != 0: throw "the game is too large for a slot"
+    if source.size < file-size: throw "file is shorter than its header says"
+    // They would be in the SHA-256 of the file, but not in the slot.
+    if source.size > file-size: throw "file is longer than its header says"
+
+  /** Whether $header is in the newer format NES 2.0. */
+  static is-nes-2_ header/ByteArray -> bool:
+    return header[7] & 0x0c == 0x08
+
+  static mapper-of_ header/ByteArray -> int:
+    low := header[6] >> 4
+    if is-nes-2_ header: return low | (header[7] & 0xf0) | ((header[8] & 0x0f) << 8)
+    // Old tools wrote their name into the header, from byte 7 on ("DiskDude!").
+    // The last four bytes are zero in a proper one.
+    is-clean := header[7] & 0x0c == 0 and (header[12..].every: it == 0)
+    return is-clean ? low | (header[7] & 0xf0) : low
 
   /** The size of the file without anything after the character data. */
   file-size -> int:
@@ -96,24 +112,33 @@ class Image:
   */
   prg --from/int --to/int -> ByteArray:
     if not 0 <= from <= to <= SLOT-PRG-SIZE: throw "OUT_OF_RANGE"
-    if prg-size == SLOT-PRG-SIZE or to <= prg-size:
-      return source.read --from=HEADER-SIZE + from --to=HEADER-SIZE + to
-    result := ByteArray to - from
-    (to - from).repeat: | i |
-      offset := (from + i) % prg-size
-      result[i] = (source.read --from=HEADER-SIZE + offset --to=HEADER-SIZE + offset + 1)[0]
-    return result
+    return repeated_ --start=HEADER-SIZE --size=prg-size --from=from --to=to
 
   /**
   Reads the character bytes of the slot at $from to $to (0 to 32 KB).
 
-  Bytes after the end of the character data are 0xff, the value of erased
-    flash.
+  Data of 8 or 16 KB repeat, as they do for a game on its own board, where the
+    address lines the chip does not have are not connected. Data of 24 KB
+    cannot come from a real chip; the last 8 KB of the slot stay erased (0xff).
   */
   chr --from/int --to/int -> ByteArray:
     if not 0 <= from <= to <= SLOT-CHR-SIZE: throw "OUT_OF_RANGE"
     start := HEADER-SIZE + prg-size
+    if SLOT-CHR-SIZE % chr-size == 0:
+      return repeated_ --start=start --size=chr-size --from=from --to=to
     if to <= chr-size: return source.read --from=start + from --to=start + to
     result := ByteArray (to - from) --initial=0xff
     if from < chr-size: result.replace 0 (source.read --from=start + from --to=start + chr-size)
+    return result
+
+  // Bytes $from to $to of what one gets by repeating the $size bytes at $start
+  // of the file.
+  repeated_ --start/int --size/int --from/int --to/int -> ByteArray:
+    result := ByteArray to - from
+    at := from
+    while at < to:
+      offset := at % size
+      count := min (to - at) (size - offset)
+      result.replace (at - from) (source.read --from=start + offset --to=start + offset + count)
+      at += count
     return result

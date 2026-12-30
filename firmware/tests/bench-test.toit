@@ -20,8 +20,16 @@ class FakeBench implements CpuBus:
   register/int := 0
   history_/List := []
   writes-while-off/int := 0
+  jumper/bool := true
+  /** Whether the mapper chip has its program. */
+  mapper/bool := true
+  game-mode/bool := false
 
   console-runs -> bool: return running
+  reaches-cartridge -> bool:
+    expect enabled
+    return jumper
+  in-game-mode -> bool: return game-mode
   on -> none: enabled = true
   off -> none: enabled = false
 
@@ -29,6 +37,8 @@ class FakeBench implements CpuBus:
     if not enabled:
       writes-while-off++
       return
+    if not mapper or not jumper: return
+    if 0x6000 <= address < 0x8000 and value & 0x04 != 0: game-mode = true
     if address < 0x8000: return
     // The mapper sees every write.
     if value & 0x80 != 0:
@@ -91,6 +101,27 @@ main:
   expect-equals 0 bench.register
   expect-not bench.enabled
   expect-equals 0 bench.writes-while-off
+
+  // In game mode nothing could be written. The check at the end of the last
+  // run left the mapper in it.
+  expect bench.game-mode
+  expect-throw "the mapper is in game mode: switch the supply off and on, then try again":
+    writer.write-loader (BytesSource program): null
+  expect-not bench.enabled
+  bench.game-mode = false
+
+  bench.jumper = false
+  before := bench.flash.copy
+  expect-throw "the shift registers do not reach the cartridge: close jumper JP1":
+    writer.write-loader (BytesSource program): null
+  expect-bytes-equal before bench.flash
+  expect-not bench.enabled
+  bench.jumper = true
+
+  bench.mapper = false
+  expect-throw "the mapper does not react: program the mapper chip first":
+    writer.write-loader (BytesSource program): null
+  expect-not bench.enabled
 
   expect-throw "a loader has 65536 bytes": writer.write-loader (BytesSource (ByteArray 10)): null
   print "ok"

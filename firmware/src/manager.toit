@@ -35,6 +35,13 @@ Everything a person can ask of the cartridge: receive a file, write it to a
 
 One request runs at a time. A request that fails throws a string that says
   why; the same string stays in $last-error.
+
+A file can arrive while other requests run. Only $commit, $abort, a new
+  $begin-upload and a wrong piece of data end its reception.
+
+The descriptions in $directory are what the ESP32 believes about the
+  cartridge. They change only while the loader answers, just before the flash
+  does, so that they stay true if the console is off.
 */
 class Manager:
   cartridge_/Cartridge
@@ -50,6 +57,7 @@ class Manager:
   on-change/Lambda? := null
 
   // The file that is being received.
+  receiving_/bool := false
   upload-slot_/int := 0
   upload-name_/string := ""
   upload-sha256_/ByteArray := #[]
@@ -82,6 +90,8 @@ class Manager:
   */
   begin-upload --slot/int --size/int --sha256/ByteArray --name/string -> none:
     run_:
+      // Whoever starts a new upload gives up the old one, even if this one is refused.
+      receiving_ = false
       if slot == 0:
         if not loader-writer_: throw "this cartridge cannot write its loader"
         if size != LOADER-SIZE: throw "a loader has $LOADER-SIZE bytes, not $size"
@@ -98,17 +108,26 @@ class Manager:
       upload-name_ = name
       upload-sha256_ = sha256
       received_ = 0
-      set-state_ STATE-RECEIVING 0
+      receiving_ = true
 
-  /** Takes the next piece of the file. Pieces must come in order. */
+  /**
+  Takes the next piece of the file. Pieces must come in order.
+
+  Does not wait for a request that runs, since it does not need the cartridge.
+  */
   receive --offset/int data/ByteArray -> none:
-    run_:
-      if state != STATE-RECEIVING: throw "no upload was started"
+    exception := catch --unwind=(: it is not string):
+      if not receiving_: throw "no upload was started"
       if offset != received_: throw "expected the bytes from $received_, got $offset"
       if offset + data.size > staging_.size: throw "more bytes than announced"
       staging_.write --at=offset data
       received_ += data.size
-      set-state_ STATE-RECEIVING received_ * 100 / staging_.size
+    if exception:
+      receiving_ = false
+      last-error = exception
+    // A request that runs shows its own state.
+    if state == STATE-IDLE or state == STATE-RECEIVING: rest_
+    if exception: throw exception
 
   /**
   Checks the received file and writes it to its slot.
@@ -118,7 +137,8 @@ class Manager:
   */
   commit -> none:
     run_:
-      if state != STATE-RECEIVING: throw "no upload was started"
+      if not receiving_: throw "no upload was started"
+      receiving_ = false
       if received_ != staging_.size: throw "only $received_ of $staging_.size bytes arrived"
       hasher := Sha256
       for from := 0; from < staging_.size; from += 4096:
@@ -135,12 +155,8 @@ class Manager:
         return
       image := Image staging_
       set-state_ STATE-PROGRAMMING 0
-      // The old description is wrong as soon as the first sector is erased.
-      was-selected := directory.selected == slot
-      directory.remove slot
       with-loader_:
-        // The console must not start a half-written slot when it is switched on.
-        if was-selected: cartridge_.select 0 --control=0
+        forget_ slot
         cartridge_.program image --slot=slot: set-state_ STATE-PROGRAMMING it
         directory[slot] = SlotInfo
             --name=upload-name_
@@ -153,8 +169,7 @@ class Manager:
 
   /** Forgets the file that is being received. */
   abort -> none:
-    run_:
-      if state == STATE-RECEIVING: set-state_ STATE-IDLE 0
+    run_: receiving_ = false
 
   /** Makes $slot the one that runs, now and whenever the console is switched on. */
   select slot/int -> none:
@@ -168,10 +183,8 @@ class Manager:
     run_:
       check-slot_ slot
       set-state_ STATE-PROGRAMMING 0
-      was-selected := directory.selected == slot
-      directory.remove slot
       with-loader_:
-        if was-selected: cartridge_.select 0 --control=0
+        forget_ slot
         cartridge_.erase --target=0 --slot=slot
         set-state_ STATE-PROGRAMMING 50
         cartridge_.erase --target=1 --slot=slot
@@ -209,10 +222,22 @@ class Manager:
     cartridge_.select slot --control=directory[slot].control
     directory.selected = slot
 
+  // The flash of $slot is about to change: its description is wrong from now
+  // on, and the console must not start it half-written when it is switched on.
+  forget_ slot/int -> none:
+    if directory.selected == slot: cartridge_.select 0 --control=0
+    directory.remove slot
+
   // Runs the block while the loader has the console, then starts the game.
   with-loader_ [block] -> none:
-    cartridge_.take-over
+    loader := cartridge_.take-over
     try:
+      // The loader has its own record of the selected slot, for starting the
+      // console. The two differ if an answer got lost, or if the ESP32 got a
+      // new flash. Then the one people can see on their phones counts.
+      wanted := directory.selected or 0
+      if loader.selected-slot != wanted:
+        cartridge_.select wanted --control=(wanted == 0 ? 0 : directory[wanted].control)
       block.call
     finally: | is-exception _ |
       slot := directory.selected
@@ -231,7 +256,12 @@ class Manager:
           last-error = exception
           throw exception
       finally:
-        if state != STATE-RECEIVING or last-error: set-state_ STATE-IDLE 0
+        rest_
+
+  // The state while no request runs.
+  rest_ -> none:
+    if receiving_: set-state_ STATE-RECEIVING received_ * 100 / staging_.size
+    else: set-state_ STATE-IDLE 0
 
   set-state_ new-state/int new-progress/int -> none:
     if new-state == state and new-progress == progress: return

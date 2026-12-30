@@ -42,7 +42,7 @@ one transaction.
 | 4 READ | chip << 7 \| slot | address high | address low | count | bytes |
 | 5 SUM | chip << 7 \| slot | | | | CRC-16 of the 32 KB, high byte first |
 | 6 SELECT | slot | MMC1 control | | | |
-| 7 START | slot | MMC1 control | | | none: the loader is gone |
+| 7 START | slot | MMC1 control | | | none, see below |
 
 Chip 0 is the PRG flash, chip 1 the CHR flash. Slots are flash slots: 2 to 15 hold the images, and
 SELECT with slot 0 means that no image is selected. The CRC-16 is CRC-16/CCITT-FALSE (polynomial 0x1021,
@@ -63,6 +63,9 @@ data by the SHA-256 of the whole file.
 
 A console that is off sends no clock, so the ESP32's transaction times out: after 1 s for the first
 command of a take-over (which is then tried again, three times in all), 3 s otherwise, 10 s for SUM.
+
+START has no answer, since the loader is gone. The ESP32 looks at the line that is high while a game runs
+instead; if it stays low for 0.5 s, it sends START again, three times in all.
 
 A command of zeros has a wrong CRC. That is what the loader reads when no ESP32 drives the lines.
 

@@ -34,7 +34,11 @@ class Cartridge:
   static SLOTS ::= 14
   /** The loader needs about 1.5 s for the checksum of one chip. */
   static SUM-TIMEOUT ::= Duration --s=10
-  static NO-ANSWER ::= "the loader does not answer (console off, or no loader on the cartridge)"
+  static NO-ANSWER ::= "the loader does not answer. Switch the console on, or press its Reset button, and try again"
+  /** The loader needs less than 0.1 s to start a game. */
+  static START-TIMEOUT-MS ::= 500
+  static START-ATTEMPTS ::= 3
+  static NOT-STARTED ::= "the loader did not start the game"
 
   link_/Link
   sequence_/int := 0
@@ -167,11 +171,20 @@ class Cartridge:
   Starts the game in $slot: the loader clears the console's memory, sets the
     control register of the mapper to $control and jumps to the game.
 
-  The loader is gone afterwards, until the next $take-over.
+  The loader is gone afterwards, until the next $take-over. So it cannot
+    report that a command arrived damaged; the mapper shows whether the game
+    runs, and if it does not the command is sent again.
+
+  Throws $NOT-STARTED if the loader keeps the console.
   */
   start slot/int --control/int -> none:
-    post_ COMMAND-START --a=(flash-slot_ slot) --b=control
-    pending_ = null
+    START-ATTEMPTS.repeat:
+      post_ COMMAND-START --a=(flash-slot_ slot) --b=control
+      pending_ = null
+      (START-TIMEOUT-MS / 10).repeat:
+        if link_.game-runs: return
+        sleep --ms=10
+    throw NOT-STARTED
 
   // Slots 1 to 14 of the images are slots 2 to 15 of the flash. 0 is "none".
   static flash-slot_ slot/int -> int:

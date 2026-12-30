@@ -23,6 +23,7 @@ import .store
 
 main:
   led := gpio.Pin LED --output --value=1
+  game := gpio.Pin CPLD-AUX --input
   link := SpiLink
       --clock=LINK-SCK
       --from-nes=LINK-MOSI
@@ -30,12 +31,14 @@ main:
       --cs=LINK-CS
       --ready=LINK-READY
       --attention=LINK-ATTN
+      --game=game
   bench := BenchBus
       --data=SR-DATA
       --clock=SR-CLK
       --latch=SR-LATCH
       --enable=PROG-EN
       --m2-sense=M2-SENSE
+      --game=game
   records := FlashRecords
   manager := Manager
       --cartridge=Cartridge link

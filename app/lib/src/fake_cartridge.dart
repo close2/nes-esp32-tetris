@@ -64,6 +64,7 @@ class FakeCartridge implements CartridgeTransport {
   List<int> _uploadHash = const [];
   Uint8List _staging = Uint8List(0);
   int _received = 0;
+  bool _receiving = false;
 
   FakeCartridge({this.workTime = const Duration(milliseconds: 20), int startCount = 0})
       : _count = startCount;
@@ -180,11 +181,14 @@ class FakeCartridge implements CartridgeTransport {
       _error = message;
       _result = 3;
     }
-    if (_state != 1 || _result == 3) {
-      _state = 0;
-      _progress = 0;
-    }
+    _rest();
     _notify();
+  }
+
+  /// The state while no command runs.
+  void _rest() {
+    _state = _receiving ? 1 : 0;
+    _progress = _receiving ? _received * 100 ~/ _staging.length : 0;
   }
 
   Future<void> _long(int state) async {
@@ -205,6 +209,7 @@ class FakeCartridge implements CartridgeTransport {
     final op = bytes[0];
     if (op == Op.begin) {
       if (bytes.length < 38) throw 'short command';
+      _receiving = false;
       final slot = bytes[1];
       final size = ByteData.sublistView(bytes).getUint32(2, Endian.little);
       if (slot == loaderSlot) {
@@ -220,10 +225,10 @@ class FakeCartridge implements CartridgeTransport {
       _uploadName = String.fromCharCodes(bytes.sublist(38));
       _staging = Uint8List(size);
       _received = 0;
-      _state = 1;
-      _progress = 0;
+      _receiving = true;
     } else if (op == Op.commit) {
-      if (_state != 1) throw 'no upload was started';
+      if (!_receiving) throw 'no upload was started';
+      _receiving = false;
       if (_received != _staging.length) {
         throw 'only $_received of ${_staging.length} bytes arrived';
       }
@@ -243,6 +248,7 @@ class FakeCartridge implements CartridgeTransport {
         } on UnsuitableFile catch (e) {
           throw e.message;
         }
+        if (_staging.length > file.bytes.length) throw 'file is longer than its header says';
         slots.remove(_uploadSlot);
         if (selected == _uploadSlot) selected = null;
         await _long(2);
@@ -256,9 +262,8 @@ class FakeCartridge implements CartridgeTransport {
         );
         selected ??= _uploadSlot;
       }
-      _state = 0;
     } else if (op == Op.abort) {
-      _state = 0;
+      _receiving = false;
     } else if (op == Op.restart) {
       await _long(2);
     } else if (op == Op.select || op == Op.erase || op == Op.verify) {
@@ -288,20 +293,22 @@ class FakeCartridge implements CartridgeTransport {
   Future<void> writeData(Uint8List bytes) async {
     try {
       if (bytes.length < 5) throw 'short data';
-      if (_state != 1) throw 'no upload was started';
+      if (!_receiving) throw 'no upload was started';
       final offset = ByteData.sublistView(bytes).getUint32(0, Endian.little);
       if (offset != _received) throw 'expected the bytes from $_received, got $offset';
       if (offset + bytes.length - 4 > _staging.length) throw 'more bytes than announced';
       _staging.setRange(offset, offset + bytes.length - 4, bytes, 4);
       if (corruptData) _staging[offset] ^= 0x10;
       _received += bytes.length - 4;
-      _progress = _received * 100 ~/ _staging.length;
     } on String catch (message) {
-      _error = message;
-      _lastOp = Op.begin;
-      _result = 3;
-      _state = 0;
+      _receiving = false;
+      if (_result != 1) {
+        _error = message;
+        _lastOp = Op.begin;
+        _result = 3;
+      }
     }
+    if (_state < 2) _rest();
     _notify();
   }
 }

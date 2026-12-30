@@ -14,7 +14,7 @@ LINK-MISO  ::= 19  // To the NES.
 LINK-CS    ::= 5
 LINK-READY ::= 21
 LINK-ATTN  ::= 22
-CPLD-AUX   ::= 14
+CPLD-AUX   ::= 14  // High while the mapper is in game mode.
 
 /** The clock of the console's CPU through a divider: toggles while a console runs. */
 M2-SENSE ::= 34

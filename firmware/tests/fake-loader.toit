@@ -34,6 +34,10 @@ class FakeLoader implements Link:
   deaf/int := 0
   /** Makes the next write to flash fail, like a worn-out chip. */
   fail-next-write/bool := false
+  /** The number of START commands that arrive damaged. */
+  damaged-starts/int := 0
+  /** Counts how often the selected slot was written. */
+  selections/int := 0
   /** Counts the transactions. */
   transactions/int := 0
 
@@ -54,6 +58,8 @@ class FakeLoader implements Link:
     execute_ command
     return report
 
+  game-runs -> bool: return powered and running != null
+
   close -> none:
 
   // Flash slots 0 and 1 are the loader's; image slot 1 is flash slot 2.
@@ -63,7 +69,11 @@ class FakeLoader implements Link:
     last-data_ = #[]
     last-sequence_ = bytes[1]
     size := COMMAND-HEADER-SIZE + bytes[5]
-    if (crc8 bytes --to=size) != bytes[size]:
+    is-damaged := (crc8 bytes --to=size) != bytes[size]
+    if bytes[0] == COMMAND-START and damaged-starts > 0:
+      damaged-starts--
+      is-damaged = true
+    if is-damaged:
       last-status_ = STATUS-BAD-CRC
       return
     last-status_ = STATUS-OK
@@ -98,14 +108,19 @@ class FakeLoader implements Link:
       crc := crc16 flash[target] --from=slot * SLOT-SIZE --to=(slot + 1) * SLOT-SIZE
       last-data_ = #[crc >> 8, crc & 0xff]
     else if command == COMMAND-SELECT:
-      selected-raw_ = bytes[2]
-      selected = user_ bytes[2]
-      selected-control = bytes[3]
+      select-raw bytes[2] --control=bytes[3]
     else if command == COMMAND-START:
       running = user_ bytes[2]
       control = bytes[3]
     else:
       last-status_ = STATUS-UNKNOWN
+
+  /** Writes the loader's record of the selected flash slot. */
+  select-raw flash-slot/int --control/int -> none:
+    selections++
+    selected-raw_ = flash-slot
+    selected = user_ flash-slot
+    selected-control = control
 
   /** What the console would read from image slot $user-slot: 32 KB of program, 32 KB of characters. */
   slot-content user-slot/int -> ByteArray:

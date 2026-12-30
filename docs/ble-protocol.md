@@ -28,12 +28,18 @@ Service `6e657300-7465-7472-6973-657370333200`
 | 9 CHECK | | nothing; for trying a code |
 
 Slots are 1 to 14. The file is an iNES file (`.nes`): mapper 0 or 1, 16 or 32 KB of program, 8 to
-32 KB of characters. Slot 0 takes the loader (`loader/build/loader.bin`, 65536 bytes, no header) and only works on the
+32 KB of characters, and nothing after them. NES 2.0 headers are understood. Slot 0 takes the loader (`loader/build/loader.bin`, 65536 bytes, no header) and only works on the
 bench. Slot 255 takes the program of the mapper chip (`hardware/cpld/mapper.svf`, about 100 KB); COMMIT
 then programs the chip, which takes about half a minute and stops a running game.
 
 COMMIT, SELECT, ERASE, VERIFY and RESTART stop the running game. They take up to a minute; watch the
 Status characteristic.
+
+## Connections
+
+The cartridge serves two phones at once. Anybody can connect, so there is a rule against strangers who
+keep both places: while both are taken, the cartridge disconnects whoever has been connected for a
+minute without a correctly signed command, the oldest first. CHECK is enough to stay.
 
 ## The code
 
@@ -74,6 +80,10 @@ time: whoever records one pairing with a fixed PIN can calculate the PIN.
    "received" in Status when writing without.
 3. COMMIT. The file is only written to the cartridge if its SHA-256 matches, so a broken transfer
    leaves the cartridge as it was.
+
+Other commands may run between BEGIN and COMMIT; the upload goes on meanwhile. ABORT, another BEGIN, and
+data with a wrong offset or beyond the announced size end it. If that happens while another command runs,
+Status keeps showing that command, "received" stops growing, and COMMIT fails.
 
 ## Status
 

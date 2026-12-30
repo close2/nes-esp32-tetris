@@ -15,7 +15,9 @@ The cartridge must not be in a console for this: two drivers would fight
   protection; the protection is the open jumper.
 
 The shift registers can only write. Whether the loader arrived is seen when
-  the cartridge goes into a console and the loader answers.
+  the cartridge goes into a console and the loader answers. What can be seen
+  here is that the lines reach the cartridge ($CpuBus.reaches-cartridge) and
+  that the mapper follows them ($CpuBus.in-game-mode).
 */
 
 import gpio
@@ -28,6 +30,10 @@ import .manager
 interface CpuBus:
   /** Whether a console drives the lines already. */
   console-runs -> bool
+  /** Whether what this bus drives arrives at the card edge. Only while it is on. */
+  reaches-cartridge -> bool
+  /** Whether the mapper says that it is in game mode. */
+  in-game-mode -> bool
   on -> none
   off -> none
   /** One write cycle: $value to $address. */
@@ -48,9 +54,12 @@ class BenchBus implements CpuBus:
   device_/spi.Device
   enable_/gpio.Pin
   sense_/gpio.Pin
+  game_/gpio.Pin
   frame_/ByteArray ::= ByteArray 4
 
-  constructor --data/int --clock/int --latch/int --enable/int --m2-sense/int:
+  /** $game is the input that is high while the mapper is in game mode. */
+  constructor --data/int --clock/int --latch/int --enable/int --m2-sense/int --game/gpio.Pin:
+    game_ = game
     enable_ = gpio.Pin enable --output --value=0
     sense_ = gpio.Pin m2-sense --input
     bus_ = spi.Bus --mosi=data --clock=clock
@@ -63,6 +72,17 @@ class BenchBus implements CpuBus:
     first := sense_.get
     2000.repeat: if sense_.get != first: return true
     return false
+
+  /** Moves M2 and looks whether it moves. It stays still if jumper JP1 is open. */
+  reaches-cartridge -> bool:
+    4.repeat:
+      put_ M2_ | ROMSEL-N_ 0 READ_ 0
+      high := sense_.get
+      rest_ 0
+      if high != 1 or sense_.get != 0: return false
+    return true
+
+  in-game-mode -> bool: return game_.get == 1
 
   /** Switches the outputs on, with the bus at rest. */
   on -> none:
@@ -80,6 +100,9 @@ class BenchBus implements CpuBus:
     selected := address & 0x8000 != 0 ? 0 : ROMSEL-N_
     put_ ROMSEL-N_ value high low
     put_ M2_ | selected value high low
+    // The mapper looks at /ROMSEL when M2 falls, so /ROMSEL follows later, as
+    // it does in a console.
+    put_ selected value high low
     put_ ROMSEL-N_ value high low
     rest_ value
     // A cycle that writes nothing. Like the MMC1, the mapper ignores a write
@@ -120,8 +143,11 @@ class BenchWriter implements LoaderWriter:
   write-loader source/Source [progress] -> none:
     if source.size != LOADER-SIZE: throw "a loader has $LOADER-SIZE bytes"
     if bus_.console-runs: throw "the cartridge is in a console: take it out first"
+    // In game mode the mapper does not let anybody write the flash.
+    if bus_.in-game-mode: throw "the mapper is in game mode: switch the supply off and on, then try again"
     bus_.on
     try:
+      if not bus_.reaches-cartridge: throw "the shift registers do not reach the cartridge: close jumper JP1"
       slots := LOADER-SIZE / SLOT_
       slots.repeat: | slot |
         // The slot, with flash writes allowed.
@@ -144,6 +170,10 @@ class BenchWriter implements LoaderWriter:
               flash_ from + it value
           progress.call (slot * 100 + 8 + (from + 256) * 92 / SLOT_) / slots
       register_ 0x00
+      // The last write of the loader before a game: the mapper goes to game mode.
+      // If it does not, it did not follow the writes before either.
+      bus_.write 0x6000 0x06
+      if not bus_.in-game-mode: throw "the mapper does not react: program the mapper chip first"
     finally:
       bus_.off
 

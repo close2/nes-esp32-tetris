@@ -115,11 +115,11 @@ class Tap:
 
 /** Plays an SVF file into a chip. */
 class SvfPlayer:
-  tap_/Tap
   port_/JtagPort
+  // Null while the file is only checked.
+  tap_/Tap? := null
 
   constructor .port_:
-    tap_ = Tap port_
 
   /**
   Does what the SVF file in $source says. Calls $progress with a number
@@ -127,8 +127,17 @@ class SvfPlayer:
 
   Throws a string if the file has a statement this player does not know, or
     if the chip answers a check in the file wrongly.
+
+  Reads the whole file before it touches the chip: one of the first statements
+    erases the chip, and a mistake further down would leave it empty.
   */
   play source/Source [progress] -> none:
+    tap_ = null
+    read_ source: progress.call it / 10
+    tap_ = Tap port_
+    read_ source: progress.call 10 + it * 9 / 10
+
+  read_ source/Source [progress] -> none:
     statement := ByteArray 4096
     size := 0
     in-comment := false
@@ -152,6 +161,8 @@ class SvfPlayer:
           slash = false
           statement[size++] = c
       progress.call (from + chunk.size) * 100 / source.size
+      // Other tasks want to run too.
+      yield
     if (words_ statement[..size].to-string).size != 0: throw "the SVF file ends inside a statement"
 
   run_ statement/string -> none:
@@ -163,9 +174,10 @@ class SvfPlayer:
     else if command == "RUNTEST":
       run-test_ words
     else if command == "STATE":
-      if words.size == 2 and words[1] == "RESET": tap_.reset
-      else if words.size == 2 and words[1] == "IDLE": tap_.idle
-      else: refuse_ statement
+      if words.size != 2 or (words[1] != "RESET" and words[1] != "IDLE"): refuse_ statement
+      if not tap_: return
+      if words[1] == "RESET": tap_.reset
+      else: tap_.idle
     else if command == "ENDIR" or command == "ENDDR":
       // Scans end in idle here.
       if words.size != 2 or words[1] != "IDLE": refuse_ statement
@@ -183,7 +195,9 @@ class SvfPlayer:
     throw "the SVF file has a statement this program does not know: $statement.trim"
 
   scan_ words/List --instruction/bool -> none:
+    if words.size < 2 or words.size % 2 != 0: throw "incomplete SVF statement"
     count := int.parse words[1] --if-error=: throw "bad length in an SVF statement: $words[1]"
+    if not 0 < count <= 8 * 4096: throw "bad length in an SVF statement: $words[1]"
     out/ByteArray? := null
     expected/ByteArray? := null
     mask/ByteArray? := null
@@ -194,8 +208,8 @@ class SvfPlayer:
       else if name == "TDO": expected = bits
       else if name == "MASK": mask = bits
       else if name != "SMASK": throw "unknown part of an SVF statement: $name"
-    if words.size % 2 != 0: throw "incomplete SVF statement"
     if not out: throw "SVF statement without TDI"
+    if not tap_: return
     got := tap_.shift count out --instruction=instruction
     if not expected: return
     got.size.repeat:
@@ -208,14 +222,19 @@ class SvfPlayer:
     at := 1
     if words.size > at and words[at] == "IDLE": at++
     if words.size != at + 2: refuse_ (words.join " ")
-    tap_.idle
+    ms := 0
+    clocks := 0
     if words[at + 1] == "SEC":
-      seconds := float.parse words[at]
-      port_.wait --ms=(seconds * 1000).ceil.to-int
+      seconds := float.parse words[at] --if-error=: refuse_ (words.join " ")
+      ms = (seconds * 1000).ceil.to-int
     else if words[at + 1] == "TCK":
-      (int.parse words[at]).repeat: port_.clock --tms=0 --tdi=1
+      clocks = int.parse words[at] --if-error=: refuse_ (words.join " ")
     else:
       refuse_ (words.join " ")
+    if not tap_: return
+    tap_.idle
+    if ms > 0: port_.wait --ms=ms
+    clocks.repeat: port_.clock --tms=0 --tdi=1
 
   // Splits at white space; the text in parentheses is one word, without
   // the white space in it.
