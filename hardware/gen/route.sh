@@ -10,6 +10,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CACHE="$HERE/../.cache"
 PCB="$HERE/../kicad/nes-esp32-tetris.kicad_pcb"
 VER=0.2.0
+SHA256=2244ac8277b5d0f1090e0f81b8559ec28778676cd5f025ea8e949b8dfc765a31
 PLUGIN=${FASTROUTE_PLUGIN:-$CACHE/fastroute-$VER/plugins}
 PASSES=${1:-0}
 THREADS=${FASTROUTE_THREADS:-4}
@@ -19,6 +20,8 @@ if [ ! -f "$PLUGIN/route_cli.py" ]; then
     echo "fetching fastroute $VER ..."
     curl -fsSL -o "$ZIP" \
         "https://github.com/parisxmas/fastroute/releases/download/v$VER/fastroute-kicad-$VER.zip"
+    # It brings programs that run here: take only the ones that were looked at.
+    echo "$SHA256  $ZIP" | sha256sum -c - > /dev/null || { echo "$ZIP is not the expected file" >&2; exit 1; }
     rm -rf "$CACHE/fastroute-$VER"
     python3 -c '
 import os, sys, zipfile

@@ -90,11 +90,12 @@ def esp32_tight():
                 continue
         if isinstance(item, list) and item[0] == "zone":
             continue          # the library's 48 x 41 mm antenna keep-out; the board has its own
-            if item[0] in ("fp_line", "fp_rect") and layer == "F.Fab":
-                for key in ("start", "end"):
-                    p = first(item, key)
-                    xs.append(float(p[1]))
-                    ys.append(float(p[2]))
+        # The outline of the module: it reaches past the pads, at the antenna.
+        if isinstance(item, list) and item[0] in ("fp_line", "fp_rect") and first(item, "layer")[1] == "F.Fab":
+            for key in ("start", "end"):
+                p = first(item, key)
+                xs.append(float(p[1]))
+                ys.append(float(p[2]))
         keep.append(item)
     for p in find(src, "pad"):
         drill = first(p, "drill")

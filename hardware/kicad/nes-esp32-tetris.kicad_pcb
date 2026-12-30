@@ -15312,7 +15312,7 @@
 			(uuid "c45b1014-de81-4b13-beb1-67568e0969a0")
 		)
 		(fp_rect
-			(start -9.75 -5.96)
+			(start -9.75 -13)
 			(end 9.75 13.2)
 			(stroke
 				(width 0.05)

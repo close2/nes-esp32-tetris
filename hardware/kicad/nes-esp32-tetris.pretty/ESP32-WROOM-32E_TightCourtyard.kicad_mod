@@ -580,7 +580,7 @@
 		(rotate (xyz 0 0 0))
 	)
 	(fp_rect
-		(start -9.75 -5.96)
+		(start -9.75 -13)
 		(end 9.75 13.2)
 		(stroke (width 0.05) (type solid))
 		(fill no)
