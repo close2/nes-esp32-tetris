@@ -258,6 +258,60 @@ def test_take_over(trials, use_high, seed):
     return first, later, failed, high
 
 
+class Interrupted(Exception):
+    pass
+
+
+def test_interrupted(trials, power_cut, seed):
+    """Somebody presses Reset, or switches the console off and on, while an image
+    is written.  Returns how often the next request worked at once, and how
+    often only after (another) press of Reset."""
+    c = new_console()
+    cart = Cartridge(c)
+    cart.take_over()
+    install(cart, 2, GAME, pattern(3))
+    cart.select(2, 0x10)
+    rnd = random.Random(seed)
+    at_once = after_reset = 0
+    step = c.step
+    for i in range(trials):
+        cart.take_over()
+        end = c.cycles + rnd.randrange(20000, 900000)
+
+        def interrupting_step():
+            if c.cycles >= end:
+                raise Interrupted()
+            step()
+
+        c.step = interrupting_step
+        try:
+            install(cart, 5, pattern(i), pattern(i + 50))
+            check(False, "the image was written before the interruption")
+        except Interrupted:
+            pass
+        c.step = step
+        c.esp.armed = c.esp.active = False
+        if power_cut:
+            c.power_on()
+        else:
+            c.reset()
+        c.run(rnd.randrange(200000))
+        try:
+            cart.take_over()
+            at_once += 1
+        except (NoAnswer, LoaderError):
+            check(not power_cut, "no take-over after a power cut")
+            c.reset()
+            c.run(rnd.randrange(200000))
+            cart.take_over()
+            after_reset += 1
+        check(c.prg.mem[0:65536] == LOADER, "the loader was damaged")
+        check(c.prg.mem[2 * 32768:3 * 32768] == GAME, "another image was damaged")
+        cart.start(2, 0x10)
+        check(game_runs(c), "the old game does not run")
+    return at_once, after_reset
+
+
 def main():
     trace = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--trace" else None
     print("basic")
@@ -272,6 +326,10 @@ def main():
         check(failed == 0, "a take-over failed")
         if not use_high:
             check(later == 0, "a take-over needed a retry")
+    for power_cut in (True, False):
+        at_once, after_reset = test_interrupted(40, power_cut, seed=11)
+        print("%s while writing: the next request worked %d times at once, %d times after "
+              "pressing Reset" % ("power cut" if power_cut else "Reset", at_once, after_reset))
     print("ok")
 
 

@@ -329,8 +329,12 @@ class Console:
 
     # --- the console --------------------------------------------------------
     def power_on(self):
-        """Power-on resets the mapper and the PPU; the flash keeps its content."""
+        """Power-on resets the mapper and the PPU; the flash keeps its content
+        but forgets what it was doing."""
         self.mapper.__init__()
+        for flash in (self.prg, self.chr):
+            flash.state = 0
+            flash.busy_until = 0
         self.ppu.__init__(self)
         self.ppu.warm_at = self.cycles + FRAME
         self.ppu.next_vblank = self.cycles + FRAME
@@ -351,7 +355,8 @@ class Console:
     def step(self):
         mpu = self.mpu
         if self.jammed:
-            self.cycles += 2
+            # The CPU hangs, but its clock and with it the mapper go on.
+            self._clock(1, 0xFFFF, 0xFF, None)
         else:
             opcode = self._peek(mpu.pc)
             if opcode in JAM:
