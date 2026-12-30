@@ -7,7 +7,7 @@ This page explains how the NES tournament cartridge works at the level of signal
 
 > [!IMPORTANT]
 > **Project status (board revision A): nothing has been built.**
-> Everything described here has been checked in simulation and CAD checks only. The schematic and board pass KiCad's ERC and DRC checks, the Verilog mapper passes its test bench and a trace replay of nearly a million CPU cycles, the vendor's fitter accepts the logic for the chip with the board's pin assignment, and the 6502 loader runs in a Python model of the console. **No chip has been programmed**, and the loader has **not yet run on a real or emulated NES**. Nothing on this page describes measured behaviour of real hardware.
+> Everything described here has been checked in simulation and CAD checks only. The schematic and board pass KiCad's ERC and DRC checks, the Verilog mapper passes its test bench and a trace replay of nearly a million CPU cycles, the fitter accepts the logic for the chip with the board's pin assignment, and the 6502 loader runs in a Python model of the console. **No chip has been programmed**, and the loader has **not yet run on a real or emulated NES**. Nothing on this page describes measured behaviour of real hardware.
 
 ## The big picture
 

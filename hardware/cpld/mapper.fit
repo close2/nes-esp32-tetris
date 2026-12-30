@@ -6,8 +6,8 @@ Block Utilization:
   Block  Macrocells  UIM Fan-In  Foldbacks  Cascades
   A       5/16       19/40        0/16       0
   B      16/16       30/40        0/16       0
-  C       4/16       18/40        0/16       0
-  D       4/16       12/40        0/16       0
+  C       3/16       17/40        0/16       0
+  D       5/16       13/40        0/16       0
 
 Pin & Macrocell Assignments:
   IN   cpu_a13          -> Pin 22  (M40)
@@ -26,19 +26,19 @@ Pin & Macrocell Assignments:
   IN   ppu_wr_n         -> Pin 40  (C2)
   IN   romsel_n         -> Pin 38  (E1)
   OUT  chr_a12          -> Pin 6   (M1, MC1)
-  BUR+ $auto$ff.cc:337:slice$303 -> MC1 (co-packed PT2 FF)
+  BUR+ chr1[0]          -> MC1 (co-packed PT2 FF)
   OUT  chr_a13          -> Pin 8   (M30, MC30)
-  BUR+ $auto$ff.cc:337:slice$304 -> MC30 (co-packed PT2 FF)
+  BUR+ chr1[1]          -> MC30 (co-packed PT2 FF)
   OUT  chr_a14          -> Pin 10  (M25, MC25)
-  BUR+ $auto$ff.cc:337:slice$305 -> MC25 (co-packed PT2 FF)
+  BUR+ chr1[2]          -> MC25 (co-packed PT2 FF)
   OUT  chr_we_n         -> Pin 11  (M24, MC24)
   OUT  ciram_a10        -> Pin 12  (M21, MC21)
-  BUR+ $auto$ff.cc:337:slice$311 -> MC21 (co-packed PT2 FF)
+  BUR+ chr0[0]          -> MC21 (co-packed PT2 FF)
   REG  cpld_aux5        -> Pin 42  (M16, MC16)
   IO   cpu_d7           -> Pin 21  (M37, MC37)
-  BUR+ $auto$ff.cc:337:slice$312 -> MC37 (co-packed PT2 FF)
+  BUR+ chr0[1]          -> MC37 (co-packed PT2 FF)
   OUT  link_cs5         -> Pin 31  (M53, MC53)
-  BUR+ $auto$ff.cc:337:slice$313 -> MC53 (co-packed PT2 FF)
+  BUR+ chr0[2]          -> MC53 (co-packed PT2 FF)
   REG  link_mosi5       -> Pin 30  (M52, MC52)
   REG  link_sck5        -> Pin 28  (M51, MC51)
   OUT  prg_oe_n         -> Pin 25  (M46, MC46)
@@ -47,19 +47,19 @@ Pin & Macrocell Assignments:
   REG  slot1            -> Pin 14  (M19, MC19)
   REG  slot2            -> Pin 15  (M17, MC17)
   REG  slot3            -> Pin 18  (M33, MC33)
-  BUR  $auto$ff.cc:337:slice$314 -> MC31
-  BUR  $auto$ff.cc:337:slice$315 -> MC22
-  BUR  chr_4k           -> MC18
-  BUR  $auto$ff.cc:337:slice$325 -> MC28
-  BUR  $auto$ff.cc:337:slice$326 -> MC27
-  BUR  $auto$ff.cc:337:slice$327 -> MC26
-  BUR  $auto$ff.cc:337:slice$328 -> MC23
-  BUR  $auto$ff.cc:337:slice$329 -> MC32
-  BUR  sel              -> MC34
-  BUR  we               -> MC14
-  BUR  attn_s           -> MC9
-  BUR  attn_d           -> MC13
-  BUR  prev_write       -> MC29
+  BUR  mirror[0]        -> MC23
+  BUR  mirror[1]        -> MC18
+  BUR  chr_4k           -> MC31
+  BUR  shift[0]         -> MC26
+  BUR  shift[1]         -> MC27
+  BUR  shift[2]         -> MC29
+  BUR  shift[3]         -> MC32
+  BUR  shift_x[4]       -> MC22
+  BUR  sel              -> MC57
+  BUR  we               -> MC8
+  BUR  attn_s           -> MC14
+  BUR  attn_d           -> MC7
+  BUR  prev_write       -> MC28
 
 Static Timing Summary (speed grade -10):
   Worst Combinational tPD: 10.0 ns

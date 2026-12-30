@@ -12,10 +12,10 @@
 | `jed2v.py` | turns a fuse map back into Verilog, to test what the chip will really do |
 | `check_pins.py` | compares ports and pins with the board (`../gen/design.py`) |
 
-## State (2026-12-29)
+## State (2026-12-30)
 
-- The logic fits the chip with every signal on the pin the board gives it: 29 of 64 macrocells,
-  26 flip-flops, 31 of 32 I/O pins.
+- Made with atf15xx-fitter v1.0.0. The logic fits the chip with every signal on the pin the board
+  gives it: 29 of 64 macrocells, 26 flip-flops, 31 of 32 I/O pins.
 - `mapper.v` and the fuse map read back both pass the directed tests and the replay.
 - No chip has been programmed.
 
@@ -23,7 +23,7 @@
 
 1. `ATF15XX_FITTER=/path/to/atf15xx-fitter ./fit.sh`: synthesis with yosys, fitting with
    [close2/atf15xx-fitter](https://github.com/close2/atf15xx-fitter), then the directed tests on the
-   result. Needs `yosys`, `cargo` and `iverilog`.
+   result. Needs `yosys`, `cargo` and `iverilog`, and the fitter from v1.0.0 on.
 2. Program the chip. The cartridge does that itself: send `mapper.svf` to "slot 255" over Bluetooth
    and the ESP32 plays it into the chip (`../../firmware/src/jtag.toit`). Or use a 5 V JTAG adapter on
    J3, for example with openocd's `svf` command. Neither has met a real chip.
@@ -54,12 +54,13 @@ uses one set of bus timings that I chose (see `cycle` in `mapper_tb.v`).
 
 The mapper has to start with all registers at 0: in the loader, on slot 0. In this chip one fuse
 decides both whether a flip-flop's input is inverted and with which value it starts, so the value
-depends on how the fitter builds the register. **No fitter tried here takes it from `mapper.v`.**
+depends on how the fitter builds the register.
 
-- The present fuse map starts every register at 0.
-- An earlier one, made with Atmel's `fit1504.exe`, had `run` and the four slot bits starting at 1. The
-  cartridge would have come up in game mode on slot 15, not in the loader. The Verilog model that
-  fitter writes does not say how registers start, and the test had assumed 0.
+- atf15xx-fitter takes the value from `mapper.v` since v1.0.0: with other values written there, the
+  fuse map read back starts with those. Older versions ignore it.
+- Atmel's `fit1504.exe` does not. A fuse map made with it had `run` and the four slot bits starting at
+  1. The cartridge would have come up in game mode on slot 15, not in the loader. The Verilog model
+  that fitter writes does not say how registers start, and the test had assumed 0.
 
 The test bench checks every register's starting value, and `fit.sh` does not replace the files if that
 fails.
