@@ -1,0 +1,80 @@
+# Copyright 2026 Christian Loitsch
+# SPDX-License-Identifier: Apache-2.0
+
+# Everything but the app, as far as it can be tested without a cartridge.
+name: Cartridge
+
+on:
+  push:
+    paths-ignore: ["app/**", "docs/**", "**.md", ".github/workflows/app.yml"]
+  pull_request:
+    paths-ignore: ["app/**", "docs/**", "**.md", ".github/workflows/app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The SDK with the pending Bluetooth and SPI target changes, see firmware/README.md.
+  TOIT_URL: https://gitlab.com/api/v4/projects/77466456/packages/generic/toit-sdk/v2.0.1-ble-host.5/toit-linux-x64.tar.gz
+  TOIT_SHA256: cacf21e81fa454e3a0e1485b120e2e9b12036cc77989c8f285f7a7bd2ce870bf
+  FITTER_VERSION: v1.0.0
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Toit
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/toit.tar.gz" "$TOIT_URL"
+          echo "$TOIT_SHA256  $RUNNER_TEMP/toit.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/toit.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/toit/bin" >> "$GITHUB_PATH"
+      - run: toit pkg install
+        working-directory: firmware
+      - run: toit analyze src/main.toit tests/*-test.toit
+        working-directory: firmware
+      - run: toit compile --snapshot -o "$RUNNER_TEMP/main.snapshot" src/main.toit
+        working-directory: firmware
+      - run: tests/run.sh
+        working-directory: firmware
+
+  # The loader in the model of a console, then its bus cycles against the
+  # mapper: the source, and the fuse map read back.
+  loader-and-mapper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the fitter, for its database of the chip
+        run: git clone --depth 1 --branch "$FITTER_VERSION" https://github.com/close2/atf15xx-fitter.git "$RUNNER_TEMP/fitter"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cc65 iverilog
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install py65==1.2.0
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "ATF15XX_FITTER=$RUNNER_TEMP/fitter" >> "$GITHUB_ENV"
+      - run: ./test.sh
+        working-directory: hardware/cpld
+      - run: ./test.sh --gate mapper.jed
+        working-directory: hardware/cpld
+      - run: loader/test.sh --trace
+      - run: ./test.sh ../../loader/build/mapper.trace
+        working-directory: hardware/cpld
+      - run: ./test.sh --gate mapper.jed ../../loader/build/mapper.trace
+        working-directory: hardware/cpld
+
+  lockout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends avra
+          include=$(dirname "$(find /usr/share -name tn13def.inc | head -1)")
+          echo "AVRA_INCLUDE=$include" >> "$GITHUB_ENV"
+      - run: lockout/test.sh
