@@ -92,7 +92,10 @@ module mapper_tb;
             d7_drive = 1;
             cpu_rw = 0; romsel_n = 1; m2 = 0;   #500;
             m2 = 1; romsel_n = ~addr[15];       #500;
-            m2 = 0; romsel_n = 1;               #500;
+            m2 = 0;                             #500;
+            // The write is over although /ROMSEL is still low.
+            expect1("PRG /WE after M2", prg_we_n, 1);
+            romsel_n = 1;                       #500;
             cpu_rw = 1; cpu_a13 = 0; cpu_a14 = 0; #500;
             m2 = 1;                             #500;
             m2 = 0;                             #500;

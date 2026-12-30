@@ -136,7 +136,7 @@ That slices both 512 KB chips into **16 slots of 32 KB PRG + 32 KB CHR**:
 | `1` (`0001`) | The 6502 loader (~1.3 KB) + matching 20-byte tail | Unused |
 | `2`–`15` (`0010`–`1111`) | Game images 1 to 14 | Game images 1 to 14 |
 
-(Over Bluetooth, the app and ESP32 number the game images 1 to 14; internally they live in flash slots 2 to 15. A 16 KB program is written twice so the 32 KB window mirrors it just as the console expects; unused CHR space stays erased at `$FF`.)
+(Over Bluetooth, the app and ESP32 number the game images 1 to 14; internally they live in flash slots 2 to 15. A 16 KB program is written twice so the 32 KB window mirrors it just as the console expects, and 8 or 16 KB of characters are repeated in the same way.)
 
 Think of `SLOT0`–`SLOT3` as the high index of a 2D array `flash[slot][offset]`. Changing four voltage levels on `SLOT0`–`SLOT3` switches the entire game instantaneously.
 
@@ -213,9 +213,9 @@ Almost every line of Verilog in `mapper.v` describes one of two hardware buildin
 
 1. **Combinational logic (`wire`, `assign`)** is pure stateless Boolean math — AND, OR, NOT gates and multiplexers (the ternary `cond ? a : b`). Think of spreadsheet formulas: the moment an input voltage changes, the output voltage changes a few nanoseconds later. There is no clock and no stored state.
    ```verilog
-   assign prg_we_n = ~(we & ~romsel_n & ~cpu_rw);
+   assign prg_we_n = ~(we & m2 & ~romsel_n & ~cpu_rw);
    ```
-   This is not a statement that "runs once". It is a physical 3-input gate wired permanently to the `prg_we_n` pin. Whenever `we` is `1`, `romsel_n` is `0`, and `cpu_rw` is `0`, the pin goes low — continuously, all the time.
+   This is not a statement that "runs once". It is a physical 4-input gate wired permanently to the `prg_we_n` pin. Whenever `we` and `m2` are `1`, `romsel_n` is `0`, and `cpu_rw` is `0`, the pin goes low — continuously, all the time.
 
 2. **Registers / flip-flops (`reg`, inside `always @(negedge m2)`)** are 1-bit memory cells. A flip-flop holds its stored `0` or `1` steady no matter how its inputs wiggle — **except** at the exact instant its clock input transitions (here, `negedge m2`, the falling edge of the NES `M2` clock). At that instant, every flip-flop snapshots the value waiting at its input and holds it until the next falling edge.
 
@@ -301,7 +301,7 @@ How does a text file (`mapper.v`) end up inside a plastic 44-pin chip?
 ## 5. A guided reading of `mapper.v` (with Python side-by-side)
 
 One of the nicest things about this repository for a programmer is that the CPLD logic exists twice:
-- In Verilog: `hardware/cpld/mapper.v` (142 lines of logic, plus pin comments).
+- In Verilog: `hardware/cpld/mapper.v` (144 lines of logic, plus pin comments).
 - In Python: `class Mapper` in `loader/sim/nes.py` (60 lines), used by the loader simulator and verified cycle-for-cycle against `mapper.v`.
 
 Seeing the same rule in Python and Verilog side by side makes the hardware description click immediately.
@@ -406,7 +406,7 @@ Wait — there is a subtle bonus interaction here! When the loader programs PRG 
 
 ### 5.3 The link register and tri-state `cpu_d7`
 
-Here is how the CPLD decodes `$6000-$7FFF` and implements the bit-banged SPI port (`hardware/cpld/mapper.v`, lines 78, 98–106, and 135–141):
+Here is how the CPLD decodes `$6000-$7FFF` and implements the bit-banged SPI port (`hardware/cpld/mapper.v`, lines 78, 98–106, and 137–143):
 
 ```verilog
     // $6000-$7FFF: the link register, only in loader mode.
@@ -450,14 +450,16 @@ And notice two clever economies in that single expression:
 
 ### 5.4 Flash write-enable guard, CHR banking, and mirroring
 
-Lines 119–133 of `hardware/cpld/mapper.v` are pure combinational logic (no clock):
+Lines 119–135 of `hardware/cpld/mapper.v` are pure combinational logic (no clock):
 
 ```verilog
     assign {slot3, slot2, slot1, slot0} = slot;
 
-    // The program flash is selected by /ROMSEL itself.
+    // The program flash is selected by /ROMSEL itself.  A write ends with M2
+    // and not only with /ROMSEL, which comes later: the CPU holds its data
+    // for just a few tens of ns.
     assign prg_oe_n = ~(~romsel_n & cpu_rw);
-    assign prg_we_n = ~(we & ~romsel_n & ~cpu_rw);
+    assign prg_we_n = ~(we & m2 & ~romsel_n & ~cpu_rw);
 
     // The character flash is selected by PPU A13 and read by PPU /RD itself.
     assign chr_we_n = ~(we & ~ppu_wr_n);
@@ -470,9 +472,9 @@ Lines 119–133 of `hardware/cpld/mapper.v` are pure combinational logic (no clo
     assign ciram_a10 = mirror[1] ? (mirror[0] ? ppu_a11 : ppu_a10) : mirror[0];
 ```
 
-- **`prg_oe_n` and `prg_we_n`**: Because `U3`'s `/CE` is wired to `/ROMSEL`, `prg_oe_n` goes low only on ROM reads (`~romsel_n & cpu_rw`), and `prg_we_n` goes low only on ROM writes while `we` is `1`. Since `/ROMSEL` is already gated by `M2` inside the console, `prg_we_n` automatically produces a clean write pulse timed to `M2` high.
+- **`prg_oe_n` and `prg_we_n`**: Because `U3`'s `/CE` is wired to `/ROMSEL`, `prg_oe_n` goes low only on ROM reads (`~romsel_n & cpu_rw`), and `prg_we_n` goes low only on ROM writes while `we` is `1`. `/ROMSEL` is already gated by `M2` inside the console, but it arrives some 20 ns late. A flash chip takes the data at the moment `/WE` goes back to `1`, so `prg_we_n` looks at `M2` itself: the write ends while the CPU still holds the data on the bus.
 - **`chr_we_n`**: `U4`'s `/CE` is `PPU_A13` (low for `$0000-$1FFF`) and `/OE` is `PPU_/RD`. The CPLD only needs to gate `PPU_/WR` with `we`. Whenever `we == 0`, `chr_we_n` is locked at `1` and the CHR flash cannot be written.
-- **CHR banking**: Compare lines 127–130 with Python (`loader/sim/nes.py`, lines 81–85):
+- **CHR banking**: Compare lines 129–132 with Python (`loader/sim/nes.py`, lines 81–85):
   ```python
   def chr_bank(self, ppu_addr):
       a12 = (ppu_addr >> 12) & 1
@@ -714,7 +716,7 @@ There is one obvious chicken-and-egg catch: a brand-new flash chip is blank (`$F
 
 The board supports two ways to write the first loader (`docs/design.md`):
 1. **External chip programmer:** Program `U3` with `loader/build/loader.bin` in a PLCC-32 adapter before soldering it to the board.
-2. **On-board bench writer (out of the console):** Four `74HCT595` serial-in, parallel-out shift registers (`U7`–`U10`) are daisy-chained from three ESP32 GPIOs (`SR_DATA`, `SR_CLK`, `SR_LATCH`) to drive all 26 CPU signals needed to imitate write cycles (`CPU_A0`–`A14`, `CPU_RW`, `CPU_D0`–`D7`, `M2`, `ROMSEL_N`). Their outputs are held high-impedance (`/OE` pulled to `+5V` by `R21`) unless **both** solder jumper `JP1` is bridged with solder **and** the ESP32 drives `PROG_EN` high (turning on MOSFET `Q1`, `2N7002`). On cartridges handed out for console use, `JP1` stays open so `U7`–`U10` can never contend with the NES bus.
+2. **On-board bench writer (out of the console):** Four `74HCT595` serial-in, parallel-out shift registers (`U7`–`U10`) are daisy-chained from three ESP32 GPIOs (`SR_DATA`, `SR_CLK`, `SR_LATCH`) to drive all 26 CPU signals needed to imitate write cycles (`CPU_A0`–`A14`, `CPU_RW`, `CPU_D0`–`D7`, `M2`, `ROMSEL_N`). Their outputs are held high-impedance (`/OE` pulled to `+5V` by `R21`) unless **both** solder jumper `JP1` is bridged with solder **and** the ESP32 drives `PROG_EN` high (turning on MOSFET `Q1`, `2N7002`). On cartridges handed out for console use, `JP1` stays open so `U7`–`U10` can never contend with the NES bus. The bench writer cannot read the flash back, but it notices an open `JP1` (`M2` does not move) and a mapper that does not react (its "a game runs" line stays low).
 
 ---
 
@@ -723,9 +725,9 @@ The board supports two ways to write the first loader (`docs/design.md`):
 Because nothing has been built yet, confidence in the design currently rests on four layers of simulation and cross-checking:
 
 1. **Directed Verilog test bench (`hardware/cpld/mapper_tb.v`, run with `iverilog`):**
-   Drives `mapper.v` with realistic nanosecond timing (560 ns cycles, 20 ns `/ROMSEL` delay after `M2`) and checks power-on defaults, PRG/CHR `/OE` and `/WE` gating, 4 KB and 8 KB CHR banking, all four mirroring modes, back-to-back writes (`inc $FFFF`), link reads/writes and `1'bz` bus release, game-mode lockouts, `ATTN` take-over latency, and the slow cycles produced by the `74HCT595` bench writer.
+   Drives `mapper.v` with plausible nanosecond timing (560 ns cycles, 20 ns `/ROMSEL` delay after `M2`) and checks power-on defaults, PRG/CHR `/OE` and `/WE` gating, 4 KB and 8 KB CHR banking, all four mirroring modes, back-to-back writes (`inc $FFFF`), link reads/writes and `1'bz` bus release, game-mode lockouts, `ATTN` take-over latency, and the slow cycles produced by the `74HCT595` bench writer.
 2. **Full-system Python simulator (`loader/sim/nes.py`):**
-   Combines a 6502 CPU emulator (`py65`) with Python models of `Mapper`, `Flash` (command state machine, busy timings, bit-clearing writes), `Ppu`, and `Esp` to execute the *actual assembled 6502 loader binary*. The test suite exercises full PRG + CHR uploads, error/refusal handling, booting without an ESP32, a floating `READY` line, slot persistence across power cycles, 4 KB log-sector rollover, flash write failures, and 300 random-moment take-overs:
+   Combines a 6502 CPU emulator (`py65`) with Python models of `Mapper`, `Flash` (command state machine, busy timings, bit-clearing writes), `Ppu`, and `Esp` to execute the *actual assembled 6502 loader binary*. The test suite exercises full PRG + CHR uploads, error/refusal handling, booting without an ESP32, a floating `READY` line, slot persistence across power cycles, 4 KB log-sector rollover, flash write failures, 80 power cuts and Resets in the middle of a write, and 300 random-moment take-overs:
 
    | Stand-in game (150 random take-overs each) | First try | After retry | Failed |
    |---|---|---|---|

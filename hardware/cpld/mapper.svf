@@ -1547,7 +1547,7 @@ SIR 10 TDI (2bf);
 SIR 10 TDI (2a1);
 SDR 11 TDI (0d2);
 SIR 10 TDI (290);
-SDR 166 TDI (0000000004800069320400008000000000780007bf);
+SDR 166 TDI (0000000004800069320000008000000000780007bf);
 SIR 10 TDI (29e);
 RUNTEST IDLE 30E-3 SEC;
 SIR 10 TDI (2bf);
@@ -1723,7 +1723,7 @@ SIR 10 TDI (2bf);
 SIR 10 TDI (2a1);
 SDR 11 TDI (0e8);
 SIR 10 TDI (290);
-SDR 166 TDI (3fffffebfffbffffffd7ffffffcbffefffbfefd7ff);
+SDR 166 TDI (3fffffebfffbffffefd7ffffffcbffefffbfefd7ff);
 SIR 10 TDI (29e);
 RUNTEST IDLE 30E-3 SEC;
 SIR 10 TDI (2bf);
@@ -3459,8 +3459,8 @@ SDR 11 TDI (0d2);
 SIR 10 TDI (28c);
 RUNTEST IDLE 20E-3 SEC;
 SIR 10 TDI (290);
-SDR 166 TDI (0000000004800069320400008000000000780007bf)
-	TDO (0000000004800069320400008000000000780007bf)
+SDR 166 TDI (0000000004800069320000008000000000780007bf)
+	TDO (0000000004800069320000008000000000780007bf)
 	MASK (3fffffffffffffffffffffffffffffffffffffffff);
 // ISC verify word 211
 SIR 10 TDI (2a1);
@@ -3657,8 +3657,8 @@ SDR 11 TDI (0e8);
 SIR 10 TDI (28c);
 RUNTEST IDLE 20E-3 SEC;
 SIR 10 TDI (290);
-SDR 166 TDI (3fffffebfffbffffffd7ffffffcbffefffbfefd7ff)
-	TDO (3fffffebfffbffffffd7ffffffcbffefffbfefd7ff)
+SDR 166 TDI (3fffffebfffbffffefd7ffffffcbffefffbfefd7ff)
+	TDO (3fffffebfffbffffefd7ffffffcbffefffbfefd7ff)
 	MASK (3fffffffffffffffffffffffffffffffffffffffff);
 // ISC verify word 256
 SIR 10 TDI (2a1);

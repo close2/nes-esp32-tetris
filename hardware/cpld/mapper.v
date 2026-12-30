@@ -118,9 +118,11 @@ module mapper (
 
     assign {slot3, slot2, slot1, slot0} = slot;
 
-    // The program flash is selected by /ROMSEL itself.
+    // The program flash is selected by /ROMSEL itself.  A write ends with M2
+    // and not only with /ROMSEL, which comes later: the CPU holds its data
+    // for just a few tens of ns.
     assign prg_oe_n = ~(~romsel_n & cpu_rw);
-    assign prg_we_n = ~(we & ~romsel_n & ~cpu_rw);
+    assign prg_we_n = ~(we & m2 & ~romsel_n & ~cpu_rw);
 
     // The character flash is selected by PPU A13 and read by PPU /RD itself.
     assign chr_we_n = ~(we & ~ppu_wr_n);

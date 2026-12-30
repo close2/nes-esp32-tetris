@@ -1,6 +1,6 @@
 # How the cartridge works
 
-Status: 2026-12-29, board revision A. **Nothing has been built.**
+Status: 2026-12-30, board revision A. **Nothing has been built.**
 
 | Part | State |
 |---|---|
@@ -55,7 +55,8 @@ Two SST39SF040 (512 KB, 5 V), 16 slots each. A slot is 32 KB of program (PRG) an
 | 2 to 15 | images 1 to 14 | images 1 to 14 |
 
 The app and the ESP32 program count the images from 1 to 14.
-A 16 KB program is written twice, as the console would see it mirrored. Unused CHR stays erased.
+A program of 16 KB and characters of 8 or 16 KB are written repeatedly until the slot is full, as the
+console would see them on a board whose chips lack the upper address lines.
 
 The record is a list of pairs (slot, start value of the MMC1 control register). Selecting a slot appends
 a pair; the last one counts. After 2048 selections the 4 KB are erased and the list starts again.
@@ -81,7 +82,7 @@ Added for the cartridge:
 | Slot register | In loader mode the MMC1 register at `$E000` is: bits 0 to 3 slot, bit 4 flash write enable. |
 | Link, write | In loader mode a write to `$6000-$7FFF`: bit 0 MOSI, bit 1 /CS, bit 7 SCK, bit 2 "run" (leaves loader mode). |
 | Link, read | In loader mode a read of `$6000-$7FFF`: bit 7 is READY while /CS is high, MISO while it is low. |
-| PRG flash | /OE = /ROMSEL low and R/W high. /WE = write enable, /ROMSEL low and R/W low. |
+| PRG flash | /OE = /ROMSEL low and R/W high. /WE = write enable, M2 high, /ROMSEL low and R/W low. A write so ends with M2, while the CPU still holds the data; /ROMSEL follows only some 20 ns later. |
 | CHR flash | /WE = write enable and PPU /WR. |
 | Spare line to the ESP32 | high while a game runs |
 
@@ -133,8 +134,29 @@ Simulated, 150 take-overs at random moments each:
 The simulation works with whole bus accesses, not with the CPU's exact cycles, and the game is a
 stand-in. An emulator run with the real ROMs is still needed.
 
-The Reset button does not reach the cartridge: it restarts the running game. Switching the console
-off and on always goes through the loader.
+The cartridge does not see the Reset button: during a game, Reset restarts that game. Once the ESP32
+has asked for the loader, Reset leads there too, since slot 0 has the vectors of the loader. So if no
+loader answers, pressing Reset and sending the command again helps. Switching the console off and on
+always goes through the loader.
+
+The ESP32 also checks the way back: after START it looks at the line that says a game runs. If that
+stays low for half a second, it sends START again, up to three times.
+
+### If something interrupts a write
+
+An image is taken out of the record of the selected slot before its first sector is erased, and the
+description that the ESP32 keeps goes in the same moment. So a half-written image is never started: if it
+was the selected one, the console stays in the loader until another one is selected or sent.
+
+Simulated with 40 interruptions each at random moments of a write:
+
+| Interruption | Next upload works at once | Works after pressing Reset | Lost |
+|---|---|---|---|
+| console switched off and on | 40 | 0 | 0 |
+| Reset pressed | 35 | 5 | 0 |
+
+The loader and the other image were undamaged every time. The 5 are Resets while the flash was busy:
+the CPU then reads the chip's status instead of the program and gets lost.
 
 ## The link
 
@@ -153,7 +175,9 @@ A new cartridge has no loader, and without a loader the console cannot write one
    CPU's write cycles. Their outputs are off unless solder jumper JP1 is closed **and** the ESP32
    drives PROG_EN. The loader file goes to "slot 0" over Bluetooth like any image.
    Leave JP1 open on cartridges that are handed out. The shift registers cannot read, so whether the
-   loader arrived shows when the cartridge goes into a console.
+   loader arrived shows when the cartridge goes into a console. But the ESP32 can see M2 and the line
+   that says a game runs. So it reports if JP1 is open, if the mapper chip is not programmed, and if
+   the mapper is in game mode (then the supply has to be switched off and on).
 
 The loader refuses to erase or write its own two slots, so an update of the loader also goes through
 the bench.
@@ -168,8 +192,35 @@ well. The program is tested against a model of the chip's port, not against a ch
 ## Power
 
 5 V from the console, 1 ohm and 100 uF in front of the 3.3 V regulator, another 100 uF behind it: the
-current steps of the radio (up to about 350 mA for milliseconds) are not to reach the console's 5 V
-rail. On the bench, 5 V comes from the serial adapter through a diode.
+current steps of the radio are not to reach the console's 5 V rail. On the bench, 5 V comes from the
+serial adapter through a diode.
+
+What the cartridge takes from 5 V. The regulator is linear, so a current at 3.3 V counts as it is:
+
+| Part | Expected | Upper end | Source |
+|---|---|---|---|
+| CPLD ATF1504AS-10 (industrial) | 100 mA | 130 mA | data sheet: chart at 25 °C; "typical" in the table. It gives no maximum. |
+| 2 x SST39SF040 | 20 mA | 50 mA (60 mA while writing one) | data sheet: 10 mA typical, 25 mA maximum for reading, 35 mA for writing |
+| ESP32, Bluetooth on | 100 mA | 190 mA for a moment | estimate: receiving takes 112 mA; for sending over Bluetooth the module's data sheet has no figure, 187 mA is that of the ESP32-S3 |
+| The rest | 5 mA | 10 mA | estimate |
+| **Sum** | **about 225 mA** | **about 390 mA** | |
+
+I found no official limit for a cartridge. [NESdev](https://nesdev.nes.science/f9/t15841.xhtml) informally
+leaves about 600 mA, and measured consoles take
+[around 350 mA](https://archive.nes.science/nesdev-forums/f9/t9531.xhtml) with ordinary games. So it should
+fit, but it heats the console's regulator more than an ordinary cartridge does. **Measure this on the
+prototype**: current, 5 V during a radio burst, temperature of the regulator after an hour.
+
+The CPLD is nearly half of it. Two ways to save there, neither taken now:
+
+- *Its reduced-power mode* saves between 25 mA (table) and 60 mA (chart) if all macrocells use it, and makes
+  each of them 11 ns slower. The CPU side has room for that. The CHR flash may not: its /WE would end
+  21 ns instead of 10 ns after the PPU's /WR, and the PPU sends addresses over the same lines as
+  data. The fitter can only switch the mode for all used macrocells together.
+- *The low-power version ATF1504ASL-25* takes next to nothing while nothing changes, but the same chart
+  shows about 100 mA at 5 MHz. A console never rests, so there is little to gain, and it is slower.
+
+Switching Bluetooth off while a game runs would save more.
 
 ## Lockout chip
 
@@ -190,7 +241,7 @@ An independent chip that hashes what was written would connect to the same bus.
 |---|---|
 | Program a chip with `hardware/cpld/mapper.svf` | The fitting is done, the JTAG file is made and the ESP32 can play it, but all of that has only met a model of the chip. |
 | Run the loader in an NES emulator, with the mapper added to it, and the real ROMs | The model in `loader/sim` is mine; an emulator has the real PPU and CPU timing. |
-| Does a real PPU write the CHR flash through `$2007`? | CHR RAM cartridges are written this way, so the write pulse exists; with flash I have not seen it proven. If not, the board needs a second way to the CHR flash. |
+| Does a real PPU write the CHR flash through `$2007`? | CHR RAM cartridges are written this way, so the write pulse exists; with flash I have not seen it proven. If not, the board needs a second way to the CHR flash. The critical moment is the end of the write: the CPLD passes /WR on up to 10 ns late, and the data have to stay that long. |
 | Timing of /ROMSEL against M2 | The mapper relies on /ROMSEL still showing the address when M2 falls, as MMC1 replacements do. |
 | Component height inside a cartridge shell | The ESP32 module and the PLCC chips are tall. Not checked against a shell. |
 | Which side of the board faces the label | Taken from the NESdev pin numbering; check against a real cartridge before ordering. |

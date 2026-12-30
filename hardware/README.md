@@ -29,7 +29,7 @@ State of the checks: schematic 0 errors, netlist equal to `design.py`, board 0 e
 | ATF1504AS-10AU44 | 1 | 5 V CPLD |
 | 74HCT595 (SOIC-16) | 4 | must be HCT; only for writing the first loader on the bench |
 | ATtiny13A (SOIC-8) | 1 | lockout chip, front-loaders only |
-| 10 k, 22 k resistors 1206 | 2, 1 | |
+| 10 k, 22 k resistors 1206 | 3, 1 | |
 
 ## Before ordering
 
