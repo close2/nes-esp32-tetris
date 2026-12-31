@@ -47,6 +47,16 @@ PAD_Y = -7.5             # centre: the pads start 1.5 mm below the tongue base
 PAD_END_X = 44.25
 PAD_2_X = 41.25
 
+# Below and beside the contacts, where the edge is bevelled and slides into the
+# connector: no copper but the contacts (x0, x1, y0, y1)
+BEVEL_W = 0.9
+_OUT = 0.25              # a little past the edge
+BEVEL = [
+    (-TONGUE_HALF_W - _OUT, TONGUE_HALF_W + _OUT, -TONGUE_DEPTH - 0.2, -TONGUE_DEPTH + BEVEL_W),
+    (-TONGUE_HALF_W - _OUT, -TONGUE_HALF_W + BEVEL_W, -TONGUE_DEPTH - 0.2, -1.1),
+    (TONGUE_HALF_W - BEVEL_W, TONGUE_HALF_W + _OUT, -TONGUE_DEPTH - 0.2, -1.1),
+]
+
 
 def pad_x(n):
     """x of contact n (1 to 72)."""

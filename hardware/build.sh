@@ -1,14 +1,14 @@
 #!/bin/sh
 # Regenerate everything in this folder from gen/geometry.py and gen/design.py.
 #
-#   ./build.sh            schematic, board (placed and autorouted), BOM
+#   ./build.sh            schematic, board (placed and routed), BOM
 #   ./build.sh sch        schematic and symbol library only
-#   ./build.sh pcb        footprints, placement, autorouting, design rule check
+#   ./build.sh pcb        footprints, placement, tracks, checks
 #   ./build.sh bom        bill of materials
 #
 # Needs KiCad 10 (kicad-cli and its Python module).
-# Autorouting uses fastroute (fetched into .cache on first use), takes a couple
-# of minutes and overwrites any routing done by hand in kicad/nes-esp32-tetris.kicad_pcb.
+# pcb-maker places the parts and draws the tracks, see gen/layout.sh.  It takes about
+# ten minutes and overwrites anything done by hand in kicad/nes-esp32-tetris.kicad_pcb.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 GEN="$HERE/gen"
@@ -46,22 +46,15 @@ fi
 if want pcb; then
     echo "== board"
     python3 gen_lib.py
-    python3 gen_pcb.py place
-    ./route.sh
-    drc() {
-        kicad-cli pcb drc --severity-all --format report -o "$CACHE/drc.rpt" \
-            "$KICAD/$NAME.kicad_pcb" > /dev/null
-    }
-    drc
-    if grep -q '^\[starved_thermal\]' "$CACHE/drc.rpt"; then
-        python3 gen_pcb.py relieve "$CACHE/drc.rpt"
-        drc
-    fi
+    ./layout.sh
+    kicad-cli pcb drc --severity-all --schematic-parity --format report -o "$CACHE/drc.rpt" \
+        "$KICAD/$NAME.kicad_pcb" > /dev/null
     summarise "$CACHE/drc.rpt"
     if grep -q '^\[unconnected_items\]' "$CACHE/drc.rpt"; then
-        echo "the autorouter left connections open, see $CACHE/drc.rpt" >&2
+        echo "connections are left open, see $CACHE/drc.rpt" >&2
         exit 1
     fi
+    python3 check_board.py
 fi
 
 if want bom; then

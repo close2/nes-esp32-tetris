@@ -1,4 +1,0 @@
-(sym_lib_table
-	(version 7)
-	(lib (name "nes-esp32-tetris")(type "KiCad")(uri "${KIPRJMOD}/nes-esp32-tetris.kicad_sym")(options "")(descr "Project symbols"))
-)

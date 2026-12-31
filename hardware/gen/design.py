@@ -1,7 +1,12 @@
-"""The circuit: every part, its nets, its place on the board and on the sheet.
+"""The circuit: every part, its nets and its place on the sheet.
 
 Both the schematic generator and the board generator read this file, so the
 two always describe the same circuit.
+
+On the board only a few parts have a fixed place (`pos` and `rot`): the card
+edge, the ESP32 module, the connectors, the LED and the bench jumper.
+pcb-maker finds a place for all others; `near` tells it which pin a part
+belongs to and how far away it may be.
 """
 
 import uuid
@@ -45,11 +50,12 @@ COMMON = "common value"
 
 
 class Part:
-    def __init__(self, ref, value, sym, fp, pins, pos, rot=0, sch=(0, 0), srot=0,
+    def __init__(self, ref, value, sym, fp, pins, sch=(0, 0), srot=0, pos=None, rot=0, near=None,
                  src=INV, mpn="", note="", dnp=False, group="", quiet=()):
         self.ref, self.value, self.sym, self.fp = ref, value, sym, fp
         self.pins = {str(k): v for k, v in pins.items()}
-        self.pos, self.rot = pos, rot
+        self.pos, self.rot = pos, rot            # None: pcb-maker places the part
+        self.near = near                         # ("U1:2", 3): within 3 mm of pin 2 of U1
         self.sch, self.srot = sch, srot
         self.src, self.mpn, self.note, self.dnp, self.group = src, mpn, note, dnp, group
         self.quiet = {str(q) for q in quiet}     # pins drawn without a net label
@@ -73,19 +79,19 @@ def add(*a, **k):
     return p
 
 
-def R(value, a, b, pos, rot=0, sch=(0, 0), srot=0, big=False, **k):
+def R(value, a, b, sch=(0, 0), srot=0, big=False, **k):
     if "src" not in k:
         k["src"] = COMMON if big else INV
     if "mpn" not in k and not big:
         k["mpn"] = {"1k": "CRG0603F1K0", "470": "ERJ-3GEYJ471V", "100": "RU1608FR100CS"}[value]
     return add(ref("R"), value, "Device:R", FP_R1206 if big else FP_R0603,
-               {1: a, 2: b}, pos, rot, sch, srot, **k)
+               {1: a, 2: b}, sch, srot, **k)
 
 
-def C(value, a, b, pos, rot=0, sch=(0, 0), fp=FP_C0805, **k):
+def C(value, a, b, sch=(0, 0), fp=FP_C0805, **k):
     if "mpn" not in k:
         k["mpn"] = {"100n": "KGM21KR51H104KU", "10u": "CL21A106KOQNNNG"}[value]
-    return add(ref("C"), value, "Device:C", fp, {1: a, 2: b}, pos, rot, sch, 0, **k)
+    return add(ref("C"), value, "Device:C", fp, {1: a, 2: b}, sch, 0, **k)
 
 
 M = 2.54  # schematic grid
@@ -131,8 +137,8 @@ JX, JY = 60.96, 190.5
 TEXTS.append((JX - 25.4, JY - 53.34,
               "CARTRIDGE EDGE  1 to 36 front (label side), 37 to 72 back",
               2.5))
-add("J1", "NES cartridge edge", PROJECT + ":NES_CardEdge_72", FP_EDGE, EDGE, (0.0, 0.0), 0,
-    (JX, JY), src="-",
+add("J1", "NES cartridge edge", PROJECT + ":NES_CardEdge_72", FP_EDGE, EDGE,
+    (JX, JY), pos=(0.0, 0.0), src="-",
     note="Gold fingers on the board itself: order ENIG or hard gold and a bevelled edge. "
          "CIRAM /CE (57) is tied to PPU /A13 (58), as on every board without extra video RAM.")
 
@@ -141,23 +147,23 @@ SX, SY = 449.58, 55.88
 TEXTS.append((SX - 10.16, SY - 22.86,
               "POWER  5 V from the console; 3.3 V for the ESP32 behind a 1 ohm / 100 uF filter",
               2.5))
-C("10u", "+5V", "GND", (-46.6, 13.6), 90, (SX, SY + 2 * M),
+C("10u", "+5V", "GND", (SX, SY + 2 * M), near=("J1:36", 8),
   note="Next to the +5V contact")
-R("1R", "+5V", "VLDO", (-11.0, 51.0), 0, (SX + 10 * M, SY - 2 * M), 90, big=True,
+R("1R", "+5V", "VLDO", (SX + 10 * M, SY - 2 * M), 90, big=True,
   src=INV, mpn="RNCP1206FTD1R00",
   note="With the capacitors behind it: keeps the current steps of the radio "
        "off the 5 V rail of the console")
-C("10u", "VLDO", "GND", (-16.6, 46.0), 90, (SX + 16 * M, SY + 2 * M))
-C("100u", "VLDO", "GND", (-11.0, 40.2), 0, (SX + 22 * M, SY + 2 * M), fp=FP_C1210,
+C("10u", "VLDO", "GND", (SX + 16 * M, SY + 2 * M), near=("U2:8", 3))
+C("100u", "VLDO", "GND", (SX + 22 * M, SY + 2 * M), fp=FP_C1210, near=("U2:8", 5),
   mpn="1210 100uF 16V")
 add("U2", "AP2115M-3.3", PROJECT + ":AP2115M-3.3", FP_SOIC8,
     {1: "+3V3", 2: None, 3: None, 4: None, 5: "VLDO", 6: "GND", 7: "GND", 8: "VLDO"},
-    (-11.0, 46.0), 0, (SX + 34 * M, SY), mpn="AP2115M-3.3TRG1")
-C("10u", "+3V3", "GND", (-5.4, 46.0), 90, (SX + 44 * M, SY + 2 * M))
-C("100u", "+3V3", "GND", (-19.0, 40.2), 0, (SX + 50 * M, SY + 2 * M), fp=FP_C1210,
+    (SX + 34 * M, SY), mpn="AP2115M-3.3TRG1")
+C("10u", "+3V3", "GND", (SX + 44 * M, SY + 2 * M), near=("U2:1", 3))
+C("100u", "+3V3", "GND", (SX + 50 * M, SY + 2 * M), fp=FP_C1210, near=("U2:1", 6),
   mpn="1210 100uF 16V", note="Holds the rail up during radio bursts")
 add("D1", "1N5819", "Device:D_Schottky", FP_SOD123, {1: "+5V", 2: "PROG_5V"},
-    (46.6, 54.8), 90, (SX + 62 * M, SY - 2 * M), 0, mpn="1N5819 SOD-123",
+    (SX + 62 * M, SY - 2 * M), 0, mpn="1N5819 SOD-123",
     note="Power from the serial adapter on the bench; blocks the console's 5 V "
          "from flowing back into the adapter")
 
@@ -178,9 +184,9 @@ prg.update({"D%d" % i: "CPU_D%d" % i for i in range(8)})
 prg.update(SLOT)
 prg.update({"CE": "ROMSEL_N", "OE": "PRG_OE_N", "PGM": "PRG_WE_N", "VCC": "+5V", "GND": "GND"})
 add("U3", "SST39SF040", "Memory_Flash:SST39SF040", FP_PLCC32, by_name(FLASH, prg),
-    (28.0, 15.0), 0, (FX, FY), src=BUY, mpn="SST39SF040-70-4C-NHE", note=FLASH_NOTE)
-C("100n", "+5V", "GND", (19.0, 25.2), 0, (FX + 22 * M, FY - 10 * M))
-R("10k", "+5V", "ROMSEL_N", (15.6, 29.4), 0, (FX + 30 * M, FY - 10 * M), 0, big=True,
+    (FX, FY), src=BUY, mpn="SST39SF040-70-4C-NHE", note=FLASH_NOTE)
+C("100n", "+5V", "GND", (FX + 22 * M, FY - 10 * M), near=("U3:32", 3))
+R("10k", "+5V", "ROMSEL_N", (FX + 30 * M, FY - 10 * M), 0, big=True,
   note="Keeps the program flash deselected on the bench, where nothing drives the CPU bus. "
        "M2 is held low there by its sense divider, so the mapper keeps its power-on state.")
 
@@ -193,8 +199,8 @@ chr_.update({"D%d" % i: "PPU_D%d" % i for i in range(8)})
 chr_.update(SLOT)
 chr_.update({"CE": "PPU_A13", "OE": "PPU_RD_N", "PGM": "CHR_WE_N", "VCC": "+5V", "GND": "GND"})
 add("U4", "SST39SF040", "Memory_Flash:SST39SF040", FP_PLCC32, by_name(FLASH, chr_),
-    (-24.0, 15.0), 0, (GX, GY), src=BUY, mpn="SST39SF040-70-4C-NHE", note=FLASH_NOTE)
-C("100n", "+5V", "GND", (-15.0, 25.2), 0, (GX + 22 * M, GY - 10 * M))
+    (GX, GY), src=BUY, mpn="SST39SF040-70-4C-NHE", note=FLASH_NOTE)
+C("100n", "+5V", "GND", (GX + 22 * M, GY - 10 * M), near=("U4:32", 3))
 
 # ------------------------------------------------------------------- CPLD ---
 CPLD_IO = {1: "TDI", 7: "TMS", 26: "TCK", 32: "TDO", 4: "GND", 16: "GND", 24: "GND",
@@ -221,14 +227,14 @@ TEXTS.append((KX - 45.72, KY - 50.8,
               "MAPPER  the part of Nintendo's MMC1 that Tetris and Dr. Mario use, the slot "
               "register and the link to the ESP32", 2.5))
 add("U5", "ATF1504AS-10AU44", "CPLD_Microchip:ATF1504AS-xAx44", FP_TQFP44,
-    by_name(CPLD_IO, CPLD_PINS), (2.0, 19.0), 0, (KX, KY), src=BUY, mpn="ATF1504AS-10AU44",
+    by_name(CPLD_IO, CPLD_PINS), (KX, KY), src=BUY, mpn="ATF1504AS-10AU44",
     note="5 V CPLD, 64 macrocells. Programmed through J3. Pin 44 is free.")
-for _i, _pos in enumerate([(-6.8, 26.6), (10.8, 26.6), (-6.8, 11.4), (10.8, 11.4)]):
-    C("100n", "+5V", "GND", _pos, 0, (KX + (28 + 6 * _i) * M, KY - 14 * M))
-R("10k", "JTAG_TCK", "GND", (13.4, 16.0), 90, (KX + 28 * M, KY + 12 * M), 0, big=True,
+for _i, _pin in enumerate([41, 29, 9, 17]):
+    C("100n", "+5V", "GND", (KX + (28 + 6 * _i) * M, KY - 14 * M), near=("U5:%d" % _pin, 3))
+R("10k", "JTAG_TCK", "GND", (KX + 28 * M, KY + 12 * M), 0, big=True,
   note="Keeps the JTAG clock quiet when nothing drives it. Ten times the series "
        "resistor from the ESP32, so that its 3.3 V still arrive as 3.0 V")
-R("1k", "LINK_ATTN", "GND", (13.4, 21.0), 90, (KX + 34 * M, KY + 12 * M), 0,
+R("1k", "LINK_ATTN", "GND", (KX + 34 * M, KY + 12 * M), 0,
   note="No take-over request while the ESP32 starts")
 
 # ------------------------------------------------------------------ ESP32 ---
@@ -247,34 +253,32 @@ ESP_NETS = {
 }
 esp.update(ESP_NETS)
 add("U1", "ESP32-WROOM-32E", "RF_Module:ESP32-WROOM-32", FP_ESP, esp,
-    (g.MODULE_CX, g.MODULE_TOP - g.MODULE_H / 2), 0, (UX, UY),
+    (UX, UY), pos=(g.MODULE_CX, g.MODULE_TOP - g.MODULE_H / 2),
     mpn="ESP32-WROOM-32E", note="Any ESP32-WROOM-32 fits. Antenna at the top edge; "
                                   "no copper below it.")
-C("100n", "+3V3", "GND", (-20.4, 46.0), 90, (UX - 22 * M, UY - 16 * M))
-C("10u", "+3V3", "GND", (-20.4, 51.0), 90, (UX - 28 * M, UY - 16 * M))
-R("1k", "+3V3", "EN", (-20.4, 55.6), 90, (UX - 22 * M, UY - 6 * M),
+C("100n", "+3V3", "GND", (UX - 22 * M, UY - 16 * M), near=("U1:2", 3))
+C("10u", "+3V3", "GND", (UX - 28 * M, UY - 16 * M), near=("U1:2", 5))
+R("1k", "+3V3", "EN", (UX - 22 * M, UY - 6 * M), near=("U1:3", 8),
   note="EN pull-up; with the 10u capacitor gives a 10 ms power-on delay")
-C("10u", "EN", "GND", (-20.4, 60.2), 90, (UX - 28 * M, UY - 6 * M))
+C("10u", "EN", "GND", (UX - 28 * M, UY - 6 * M), near=("U1:3", 6))
 
 # Level dividers: 5 V outputs of the mapper down to 3.4 V for the ESP32.
 DVX, DVY = 320.04, 299.72
 TEXTS.append((DVX - 45.72, DVY - 20.32,
               "LEVELS  5 V -> 3.4 V dividers towards the ESP32. The other direction needs "
               "none: 3.3 V is a valid high for the 5 V parts", 2.5))
-for _i, (_hi, _lo, _x) in enumerate([("LINK_SCK5", "LINK_SCK", -17.0),
-                                     ("LINK_MOSI5", "LINK_MOSI", -13.6),
-                                     ("LINK_CS5", "LINK_CS", -10.2),
-                                     ("JTAG_TDO5", "JTAG_TDO", -6.8)]):
-    R("470", _hi, _lo, (_x, 34.6), 90, (DVX + _i * 16 * M, DVY), 0)
-    R("1k", _lo, "GND", (_x, 30.6), 90, (DVX + _i * 16 * M, DVY + 8 * M), 0)
-R("10k", "M2", "M2_SENSE", (-2.6, 33.0), 90, (DVX + 64 * M, DVY), 0, big=True,
+for _i, (_hi, _lo) in enumerate([("LINK_SCK5", "LINK_SCK"), ("LINK_MOSI5", "LINK_MOSI"),
+                                 ("LINK_CS5", "LINK_CS"), ("JTAG_TDO5", "JTAG_TDO")]):
+    R("470", _hi, _lo, (DVX + _i * 16 * M, DVY), 0)
+    R("1k", _lo, "GND", (DVX + _i * 16 * M, DVY + 8 * M), 0)
+R("10k", "M2", "M2_SENSE", (DVX + 64 * M, DVY), 0, big=True,
   note="High values: the CPU drives M2 only weakly")
-R("22k", "M2_SENSE", "GND", (0.4, 33.0), 90, (DVX + 64 * M, DVY + 8 * M), 0, big=True)
-R("470", "CPLD_AUX5", "CPLD_AUX", (3.4, 30.2), 0, (DVX + 80 * M, DVY), 0,
+R("22k", "M2_SENSE", "GND", (DVX + 64 * M, DVY + 8 * M), 0, big=True)
+R("470", "CPLD_AUX5", "CPLD_AUX", (DVX + 80 * M, DVY), 0,
   note="Mapper output: high while a game runs. Divider with the 1k below")
-for _i, (_a, _b, _x) in enumerate([("ESP_TCK", "JTAG_TCK", 12.0), ("ESP_TMS", "JTAG_TMS", 15.4),
-                                   ("ESP_TDI", "JTAG_TDI", 18.8)]):
-    R("1k", _a, _b, (_x, 55.4), 90, (DVX + (96 + 16 * _i) * M, DVY), 0,
+for _i, (_a, _b) in enumerate([("ESP_TCK", "JTAG_TCK"), ("ESP_TMS", "JTAG_TMS"),
+                               ("ESP_TDI", "JTAG_TDI")]):
+    R("1k", _a, _b, (DVX + (96 + 16 * _i) * M, DVY), 0,
       note="Limits the current into the ESP32 when a 5 V programmer drives J3")
 
 # ------------------------------------------------- bench programming chain ---
@@ -291,7 +295,6 @@ SR_BITS = [
     ["CPU_D%d" % i for i in range(8)],
     ["M2", "ROMSEL_N", None, None, None, None, None, None],
 ]
-SR_POS = [(15.0, 36.0), (27.0, 36.0), (39.0, 36.0), (39.0, 46.6)]
 for _i, _bits in enumerate(SR_BITS):
     nets = {"Q" + "ABCDEFGH"[_b]: _n for _b, _n in enumerate(_bits)}
     nets.update({"VCC": "+5V", "GND": "GND", "~{SRCLR}": "+5V", "SRCLK": "SR_CLK",
@@ -299,18 +302,17 @@ for _i, _bits in enumerate(SR_BITS):
                  "SER": "SR_DATA" if _i == 0 else "SR_Q%d" % _i,
                  "QH'": "SR_Q%d" % (_i + 1) if _i < 3 else None})
     add("U%d" % (7 + _i), "74HCT595", "74xx:74HCT595", FP_SOIC16, by_name(HCT595, nets),
-        SR_POS[_i], 90, (BX + _i * 50 * M, BY), src=BUY, mpn="74HCT595D",
+        (BX + _i * 50 * M, BY), src=BUY, mpn="74HCT595D",
         note="Must be HCT: the HC type does not accept 3.3 V inputs at a 5 V supply")
-    cpos = (SR_POS[_i][0], SR_POS[_i][1] + 5.2) if _i < 3 else (30.6, 46.6)
-    C("100n", "+5V", "GND", cpos, 0 if _i < 3 else 90, (BX + (_i * 50 + 16) * M, BY - 8 * M))
+    C("100n", "+5V", "GND", (BX + (_i * 50 + 16) * M, BY - 8 * M), near=("U%d:16" % (7 + _i), 3))
 QX, QY = BX + 204 * M, BY
 add("Q1", "2N7002", "Transistor_FET:2N7002", FP_SOT23, {1: "PROG_EN", 2: "GND", 3: "SR_OE_Q"},
-    (25.4, 47.0), 0, (QX, QY), mpn="2N7002")
+    (QX, QY), mpn="2N7002")
 add("JP1", "BENCH", "Jumper:SolderJumper_2_Open", FP_JUMPER, {1: "SR_OE_Q", 2: "SR_OE_N"},
-    (21.0, 47.0), 0, (QX + 10 * M, QY - 4 * M), 0, src="-",
+    (QX + 10 * M, QY - 4 * M), 0, pos=(21.0, 47.0), src="-",
     note="Solder bridge. Closed only for programming on the bench.")
-R("1k", "PROG_EN", "GND", (25.4, 50.6), 0, (QX - 8 * M, QY + 6 * M), 0)
-R("1k", "+5V", "SR_OE_N", (21.0, 50.6), 0, (QX + 20 * M, QY - 10 * M), 0,
+R("1k", "PROG_EN", "GND", (QX - 8 * M, QY + 6 * M), 0)
+R("1k", "+5V", "SR_OE_N", (QX + 20 * M, QY - 10 * M), 0,
   note="Shift register outputs off by default")
 
 # ------------------------------------------------------------- lockout chip ---
@@ -318,12 +320,12 @@ LX, LY = 60.96, 381.0
 TEXTS.append((LX - 25.4, LY - 35.56, "LOCKOUT CHIP  front-loading consoles only", 2.5))
 add("U6", "ATtiny13A", "MCU_Microchip_ATtiny:ATtiny13A-S", FP_SOIC8,
     {1: "CIC_RESET_N", 2: "CIC_CLK", 3: None, 4: "GND", 5: "CIC_TO_MB", 6: "CIC_TO_PAK",
-     7: "CIC_RST", 8: "+5V"}, (-41.5, 7.0), 90, (LX, LY), src=BUY, mpn="ATTINY13A-SSU",
+     7: "CIC_RST", 8: "+5V"}, (LX, LY), src=BUY, mpn="ATTINY13A-SSU",
     note="Runs krikzz' avrciczz (multi-region). Not needed in a top-loader. "
          "Fuses: external clock, 0 ms start-up.")
-C("100n", "+5V", "GND", (-36.2, 9.0), 90, (LX + 14 * M, LY - 12 * M))
-R("1k", "+5V", "CIC_RESET_N", (-36.2, 4.6), 0, (LX - 14 * M, LY - 10 * M), 0)
-add("TP1", "RESET", "Connector:TestPoint", FP_TP, {1: "CIC_RESET_N"}, (-36.2, 13.2), 0,
+C("100n", "+5V", "GND", (LX + 14 * M, LY - 12 * M), near=("U6:8", 3))
+R("1k", "+5V", "CIC_RESET_N", (LX - 14 * M, LY - 10 * M), 0)
+add("TP1", "RESET", "Connector:TestPoint", FP_TP, {1: "CIC_RESET_N"},
     (LX - 20 * M, LY - 2 * M), 90, src="-",
     note="Reset of U6 for in-circuit programming; the other signals are on the card edge")
 
@@ -334,20 +336,21 @@ TEXTS.append((PX - 10.16, PY - 35.56,
               "J4 display (later)", 2.5))
 add("J2", "Serial: GND 5V EN IO0 TX RX", "Connector_Generic:Conn_01x06", FP_HDR6,
     {1: "GND", 2: "PROG_5V", 3: "EN", 4: "IO0", 5: "UART_TX", 6: "UART_RX"},
-    (30.6, 61.6), 90, (PX, PY), 180, src="-",
+    (PX, PY), 180, pos=(30.6, 61.6), rot=90, src="-",
     note="3.3 V serial adapter. Leave unpopulated and use a clip, or fit a low header. "
          "Hold IO0 low at reset to flash.")
 add("J3", "JTAG: GND 5V TCK TDO TMS TDI", "Connector_Generic:Conn_01x06", FP_HDR6,
     {1: "GND", 2: "+5V", 3: "JTAG_TCK", 4: "JTAG_TDO5", 5: "JTAG_TMS", 6: "JTAG_TDI"},
-    (12.0, 61.6), 90, (PX + 40 * M, PY), 180, src="-",
+    (PX + 40 * M, PY), 180, pos=(12.0, 61.6), rot=90, src="-",
     note="5 V JTAG of the mapper (ATDH1150USB or compatible)")
 add("J4", "Display: GND 3V3 SCL SDA", "Connector_Generic:Conn_01x04", FP_HDR4,
     {1: "GND", 2: "+3V3", 3: "I2C_SCL", 4: "I2C_SDA"},
-    (-17.0, 62.0), 90, (PX + 80 * M, PY), 180, src="-",
+    (PX + 80 * M, PY), 180, pos=(-17.0, 62.0), rot=90, src="-",
     note="For an I2C OLED that shows the name and hash of the image")
-_r = R("470", "LED", "LED_A", (8.4, 44.0), 90, (PX + 100 * M, PY + 12 * M), 90)
-add("D2", "green", "Device:LED", FP_LED, {1: "GND", 2: "LED_A"}, (8.4, 48.6), 90,
-    (PX + 110 * M, PY + 12 * M), 180, mpn="1206 LED green", note="Status", quiet=(2,))
+_r = R("470", "LED", "LED_A", (PX + 100 * M, PY + 12 * M), 90)
+add("D2", "green", "Device:LED", FP_LED, {1: "GND", 2: "LED_A"},
+    (PX + 110 * M, PY + 12 * M), 180, pos=(8.4, 48.6), rot=90,
+    mpn="1206 LED green", note="Status", quiet=(2,))
 LINKS.append((_r.ref, 2, "D2", 2))
 
 # PWR_FLAGs so that ERC knows the rails are driven
@@ -356,9 +359,9 @@ FLAGS = [("GND", (SX - 6 * M, SY + 10 * M), 0), ("+5V", (SX - 6 * M, SY - 6 * M)
 POWER_NETS = {"GND": "power:GND", "+3V3": "power:+3V3", "+5V": "power:+5V"}
 
 # Added after the first routing; last, so that the other references stay.
-R("1k", "LINK_READY", "GND", (16.0, 18.5), 90, (KX + 40 * M, KY + 12 * M), 0,
+R("1k", "LINK_READY", "GND", (KX + 40 * M, KY + 12 * M), 0,
   note="No command offered while the ESP32 starts or has no program")
-R("1k", "CPLD_AUX", "GND", (3.8, 32.8), 0, (DVX + 80 * M, DVY + 8 * M), 0,
+R("1k", "CPLD_AUX", "GND", (DVX + 80 * M, DVY + 8 * M), 0,
   note="Lower half of the divider for the run signal")
 
 GPIO = {

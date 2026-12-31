@@ -101,6 +101,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 | [docs/design.md](docs/design.md) | Main architecture description: memory map, CPLD mapper, loader, take-over simulation, and open work |
 | [docs/hardware-explained.md](docs/hardware-explained.md) | Guided explanation of the cartridge hardware, bus signals, CPLD/Verilog mapper, and simulation for software programmers |
 | [docs/plan.md](docs/plan.md) | Feasibility study, game requirements, risks, and staged plan (section 4 is superseded by `design.md`) |
+| [docs/board-layout.md](docs/board-layout.md) | Why the board is laid out by pcb-maker, compared with the first layout |
 | [docs/ble-protocol.md](docs/ble-protocol.md) | Bluetooth Low Energy service, commands, and status format |
 | [docs/link-protocol.md](docs/link-protocol.md) | SPI command and report protocol between the ESP32 and the 6502 loader |
 | [hardware/](hardware/) | KiCad generator scripts (`gen/`), generated KiCad project (`kicad/`), schematic PDF, and `bom.csv` |
@@ -116,7 +117,7 @@ See [docs/design.md](docs/design.md#open-work) for the complete list. The main b
 
 | For | Needs |
 |---|---|
-| Schematic and board | KiCad 10 |
+| Schematic and board | KiCad 10; [pcb-maker](https://github.com/floitsch/pcb-maker) is fetched by the script |
 | ESP32 program | The Toit SDK named in [firmware/README.md](firmware/README.md) |
 | Loader | `cc65`, Python with `py65` |
 | Mapper logic, tests | `iverilog` |
